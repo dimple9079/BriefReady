@@ -96,3 +96,35 @@ The repository was created private, following the default policy for new reposit
 ## D-015 Python version
 
 The code is tested on Python 3.12 (the Docker image) and 3.14 (development). `greenlet` is pinned explicitly because SQLAlchemy's asyncio extension needs it and some platforms do not install it transitively.
+
+## D-016 Phase 2 inputs
+
+The Phase 2 prompt arrived cut off mid-sentence (it ends at "Use") inside the design section, and only one of the two referenced screenshots was attached (the cream hero with tilted ticket cards). The charcoal section style was built from the written description ("charcoal full-width sections, cream cards on dark"). Anything specified after the cut-off was not implemented and should be supplied for Phase 3.
+
+## D-017 Review needs a project, so Instant mode is read-only
+
+Review actions (accept, edit, reject, add, resolve) exist only as project routes (`/projects/{id}/findings…`). The stateless `/analyze` has no review endpoint. Instant analysis therefore shows findings, questions and the brief read-only. Its "Review in workspace" button signs in a passwordless guest (`POST /auth/demo`), creates a project with the same conversation (`POST /projects`) and analyses it (`POST /projects/{id}/analyze`). No review rules are re-implemented on the client.
+
+## D-018 Generated API types
+
+`frontend/src/api/schema.gen.ts` is generated from `docs/openapi.json` with `openapi-typescript@7` (`npm run gen:api`, run through npx because its TypeScript peer range excludes TS 7). `src/test/contract.test.ts` fails if `endpoints.ts` calls a method/path that isn't in the spec. Fields with server defaults appear as required in the generated request types, and the frontend sends them explicitly.
+
+## D-019 Token storage
+
+The bearer token is kept in `localStorage` by default, so sessions survive reloads. This exposes it to any XSS on the origin. The app renders no user HTML (React escapes everything) and has no third-party scripts. `VITE_TOKEN_STORAGE=memory` keeps the token in memory only. An httpOnly-cookie session would need backend changes and is deferred to Phase 3. A 401 clears the stored session.
+
+## D-020 Shared view has no evidence list (backend gap)
+
+`GET /api/v1/shared/{token}` returns the project, conversation, findings, questions and brief, but not the `evidence` array. The brief itself contains quotes (shown normally), but the shared "Findings & conversation" tab cannot link findings to highlighted quotes. The UI says that evidence is unavailable in shared links instead of rebuilding it on the client. Fix: add `evidence` to `SharedProjectOut` in Phase 3.
+
+## D-021 Frontend dependencies
+
+The runtime dependencies are react, react-dom, react-router-dom, axios and gsap (all requested), plus lucide-react (icons, tree-shaken) and @fontsource packages (self-hosted Space Grotesk, Inter and Instrument Serif, so there are no external font requests). There is no UI kit, state library or extra animation package.
+
+## D-022 Guest workspaces
+
+A guest session is a backend demo user and lasts as long as its token (180 minutes). Guest projects belong to that throwaway user and cannot be moved to a registered account, because there is no merge endpoint. The UI says this before you start. The backend also seeds each demo user with an analysed sample project, which the guest entry point opens directly.
+
+## D-023 Export filenames
+
+The export endpoints only accept `filename` values matching `^[A-Za-z0-9 _\-.]+$`. The frontend sanitises the project name (`safeFilename`) and falls back to `briefready-brief`, instead of sending names with punctuation that the API rejects.
