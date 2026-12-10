@@ -1,0 +1,39 @@
+{
+  "_comment": "Linguistic cue lexicon for English and romanized Hinglish. Phrases are matched case-insensitively on whole words.",
+  "request_cues": [
+    "need", "needs", "needed", "want", "wants", "would like", "looking for", "require", "required", "requirement",
+    "build", "create", "make", "design", "develop", "develop karna", "should have", "must have", "must", "include",
+    "add", "please add", "get", "chahiye", "chaiye", "chahie", "banana hai", "banani hai", "banwana hai", "bana do",
+    "bana dena", "banao", "karna hai", "dalna hai", "daal do", "hona chahiye", "honi chahiye", "hone chahiye", "zaroori", "jaruri", "also", "bhi"
+  ],
+  "hedge_cues": [
+    "maybe", "may be", "might", "perhaps", "possibly", "probably", "not sure", "unsure", "i think", "i guess",
+    "we'll see", "will see", "let's see", "lets see", "depends", "if possible", "optional", "later decide", "decide later",
+    "shayad", "dekhte hai", "dekhte hain", "dekh lenge", "dekhenge", "sochenge", "soch ke batata", "soch ke bataunga",
+    "pata nahi", "pakka nahi", "ho sakta", "ho sakti", "baad mein", "baad me", "confirm karke", "confirm karenge", "or something", "something like", "etc"
+  ],
+  "alternative_cues": [" or ", " ya ", " either "],
+  "negation_forward": ["no", "not", "don't", "dont", "do not", "doesn't", "does not", "without", "never", "skip", "exclude", "excluding", "no need for", "no need of", "nothing like"],
+  "negation_backward": ["nahi", "nahin", "nai", "mat", "not needed", "not required", "is not needed", "not necessary", "isn't needed", "isnt needed", "nahi chahiye", "nahi chaiye", "mat dalna", "mat daalna", "nahi hona", "skip karo", "rehne do", "hata do"],
+  "negation_exceptions": ["not sure", "pata nahi", "pakka nahi", "not decided", "no idea", "not only", "no problem", "no issue", "nahi pata"],
+  "supersede_cues": ["actually", "instead", "change", "changed", "correction", "update", "sorry", "ab", "abhi se", "nahi nahi", "rather", "on second thought", "scratch that", "final hai", "finally"],
+  "responsibility_client": [
+    "we will provide", "we'll provide", "we will send", "we'll send", "we will give", "we'll give", "we will share", "we'll share",
+    "i will provide", "i'll provide", "i will send", "i'll send", "i will give", "i'll give", "i will share", "i'll share",
+    "we have", "i have", "we already have", "i already have", "our team will", "we will handle", "we'll handle", "i will handle", "i'll handle",
+    "hum denge", "hum de denge", "hum bhejenge", "hum bhej denge", "main dunga", "main de dunga", "main bhej dunga", "mai bhej dunga", "main bhejunga",
+    "main dungi", "main bhej dungi", "humare paas hai", "hamare paas hai", "mere paas hai", "hum provide karenge", "hum karenge", "humari team karegi",
+    "from our side", "humari taraf se", "hamari taraf se"
+  ],
+  "responsibility_developer": [
+    "you will handle", "you'll handle", "you will provide", "you'll provide", "you will manage", "you'll manage", "you have to", "you need to",
+    "you should", "you will take care", "you'll take care", "you take care", "you will do", "you'll do", "you can handle", "please handle",
+    "aap karoge", "aap kar dena", "aap dekh lena", "aap sambhal lena", "aapko karna hai", "aap hi karna", "tum kar dena", "tum dekh lena",
+    "aap provide karoge", "aap arrange kar dena", "from your side", "aapki taraf se", "your team will"
+  ],
+  "hinglish_markers": [
+    "hai", "hain", "chahiye", "chaiye", "karna", "karo", "kar", "mujhe", "humko", "hume", "hamein", "aur", "nahi", "nahin", "bhi", "kya",
+    "jaldi", "tak", "wala", "wali", "mein", "ka", "ki", "ke", "ko", "se", "hum", "aap", "tum", "bhai", "yaar", "acha", "accha",
+    "achha", "theek", "thik", "matlab", "abhi", "baad", "pehle", "sab", "kuch", "bahut", "zyada", "kam", "dena", "denge", "lena", "hoga", "hogi"
+  ]
+}

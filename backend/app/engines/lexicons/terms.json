@@ -1,0 +1,620 @@
+{
+  "_comment": "Requirement term lexicon. Each entry maps a canonical label to surface patterns (case-insensitive, whole-word). Longest overlapping match wins. Edit this file to tune extraction without changing code.",
+  "deliverable": [
+    {
+      "label": "Online store",
+      "patterns": [
+        "online store",
+        "online shop",
+        "ecommerce website",
+        "e-commerce website",
+        "ecommerce site",
+        "e-commerce site",
+        "ecommerce store",
+        "e-commerce store",
+        "ecommerce app",
+        "e-commerce app",
+        "shopping website"
+      ]
+    },
+    {
+      "label": "Landing page",
+      "patterns": [
+        "landing page",
+        "single page website",
+        "one page website"
+      ]
+    },
+    {
+      "label": "Website",
+      "patterns": [
+        "website",
+        "web site",
+        "webpage",
+        "web page",
+        "site"
+      ]
+    },
+    {
+      "label": "Web application",
+      "patterns": [
+        "web app",
+        "web application",
+        "web portal",
+        "portal",
+        "saas platform"
+      ]
+    },
+    {
+      "label": "Mobile app",
+      "patterns": [
+        "mobile app",
+        "mobile application",
+        "android app",
+        "ios app",
+        "iphone app",
+        "app"
+      ]
+    },
+    {
+      "label": "Logo",
+      "patterns": [
+        "logo",
+        "logo design"
+      ]
+    },
+    {
+      "label": "Brand identity",
+      "patterns": [
+        "brand identity",
+        "branding",
+        "brand guide",
+        "brand guidelines",
+        "brand kit"
+      ]
+    },
+    {
+      "label": "Social media creatives",
+      "patterns": [
+        "social media posts",
+        "instagram posts",
+        "social media creatives",
+        "posts for instagram",
+        "reels",
+        "reel"
+      ]
+    },
+    {
+      "label": "Print collateral",
+      "patterns": [
+        "brochure",
+        "flyer",
+        "flyers",
+        "poster",
+        "posters",
+        "banner",
+        "banners",
+        "visiting card",
+        "visiting cards",
+        "business card",
+        "business cards",
+        "menu card"
+      ]
+    },
+    {
+      "label": "Copywriting",
+      "patterns": [
+        "copywriting",
+        "content writing",
+        "website content",
+        "product descriptions"
+      ]
+    },
+    {
+      "label": "Video",
+      "patterns": [
+        "promo video",
+        "explainer video",
+        "video"
+      ]
+    }
+  ],
+  "feature": [
+    {
+      "label": "Online ordering",
+      "patterns": [
+        "online ordering",
+        "online orders",
+        "order online",
+        "orders online",
+        "online order"
+      ]
+    },
+    {
+      "label": "Login / user accounts",
+      "patterns": [
+        "login",
+        "log in",
+        "sign in",
+        "signin",
+        "signup",
+        "sign up",
+        "user account",
+        "user accounts",
+        "registration",
+        "otp login"
+      ]
+    },
+    {
+      "label": "Payment integration",
+      "patterns": [
+        "online payment",
+        "online payments",
+        "payment gateway",
+        "payment",
+        "payments",
+        "upi",
+        "razorpay",
+        "stripe",
+        "paytm",
+        "phonepe"
+      ]
+    },
+    {
+      "label": "Cash on delivery",
+      "patterns": [
+        "cash on delivery",
+        "cod"
+      ]
+    },
+    {
+      "label": "Shopping cart",
+      "patterns": [
+        "shopping cart",
+        "add to cart",
+        "cart",
+        "checkout"
+      ]
+    },
+    {
+      "label": "Product catalogue",
+      "patterns": [
+        "product catalogue",
+        "product catalog",
+        "product listing",
+        "product listings",
+        "product page",
+        "products page",
+        "catalogue",
+        "catalog"
+      ]
+    },
+    {
+      "label": "Booking / appointments",
+      "patterns": [
+        "online booking",
+        "booking",
+        "bookings",
+        "appointment",
+        "appointments",
+        "reservation",
+        "reservations",
+        "slot booking"
+      ]
+    },
+    {
+      "label": "Contact form",
+      "patterns": [
+        "contact form",
+        "enquiry form",
+        "inquiry form",
+        "contact page",
+        "contact us page"
+      ]
+    },
+    {
+      "label": "Search and filters",
+      "patterns": [
+        "search bar",
+        "search",
+        "filters",
+        "filter"
+      ]
+    },
+    {
+      "label": "Admin panel",
+      "patterns": [
+        "admin panel",
+        "admin dashboard",
+        "admin side",
+        "cms",
+        "backend panel"
+      ]
+    },
+    {
+      "label": "Dashboard",
+      "patterns": [
+        "dashboard"
+      ]
+    },
+    {
+      "label": "Chat",
+      "patterns": [
+        "live chat",
+        "chatbot",
+        "chat"
+      ]
+    },
+    {
+      "label": "WhatsApp integration",
+      "patterns": [
+        "whatsapp button",
+        "whatsapp integration",
+        "whatsapp chat",
+        "whatsapp ordering",
+        "whatsapp order",
+        "whatsapp link"
+      ]
+    },
+    {
+      "label": "Notifications",
+      "patterns": [
+        "push notifications",
+        "push notification",
+        "notifications",
+        "notification",
+        "sms alerts",
+        "email alerts",
+        "reminders"
+      ]
+    },
+    {
+      "label": "Blog",
+      "patterns": [
+        "blog",
+        "blogs"
+      ]
+    },
+    {
+      "label": "Gallery",
+      "patterns": [
+        "photo gallery",
+        "gallery",
+        "portfolio section"
+      ]
+    },
+    {
+      "label": "Reviews and ratings",
+      "patterns": [
+        "reviews",
+        "ratings",
+        "testimonials"
+      ]
+    },
+    {
+      "label": "Order tracking",
+      "patterns": [
+        "order tracking",
+        "track order",
+        "track orders",
+        "delivery tracking"
+      ]
+    },
+    {
+      "label": "Multi-language support",
+      "patterns": [
+        "multi language",
+        "multi-language",
+        "multilingual",
+        "hindi and english",
+        "english and hindi",
+        "multiple languages",
+        "hindi version"
+      ]
+    },
+    {
+      "label": "Analytics and reports",
+      "patterns": [
+        "google analytics",
+        "analytics",
+        "sales report",
+        "sales reports",
+        "reports"
+      ]
+    },
+    {
+      "label": "Maps / location",
+      "patterns": [
+        "google maps",
+        "google map",
+        "location map",
+        "map"
+      ]
+    },
+    {
+      "label": "Invoicing",
+      "patterns": [
+        "invoice",
+        "invoices",
+        "invoicing",
+        "billing"
+      ]
+    },
+    {
+      "label": "Inventory management",
+      "patterns": [
+        "inventory management",
+        "inventory",
+        "stock management"
+      ]
+    },
+    {
+      "label": "Delivery / shipping",
+      "patterns": [
+        "home delivery",
+        "shipping",
+        "delivery charges"
+      ]
+    },
+    {
+      "label": "Coupons and offers",
+      "patterns": [
+        "coupon",
+        "coupons",
+        "discount codes",
+        "offers section"
+      ]
+    },
+    {
+      "label": "Wishlist",
+      "patterns": [
+        "wishlist",
+        "wish list"
+      ]
+    }
+  ],
+  "technical": [
+    {
+      "label": "Android",
+      "slot": "platform",
+      "value": "android",
+      "patterns": [
+        "android"
+      ]
+    },
+    {
+      "label": "iOS",
+      "slot": "platform",
+      "value": "ios",
+      "patterns": [
+        "ios",
+        "iphone",
+        "apple app store"
+      ]
+    },
+    {
+      "label": "WordPress",
+      "slot": "stack",
+      "value": "wordpress",
+      "patterns": [
+        "wordpress",
+        "wp website"
+      ]
+    },
+    {
+      "label": "Shopify",
+      "slot": "stack",
+      "value": "shopify",
+      "patterns": [
+        "shopify"
+      ]
+    },
+    {
+      "label": "Wix",
+      "slot": "stack",
+      "value": "wix",
+      "patterns": [
+        "wix"
+      ]
+    },
+    {
+      "label": "Webflow",
+      "slot": "stack",
+      "value": "webflow",
+      "patterns": [
+        "webflow"
+      ]
+    },
+    {
+      "label": "Custom code",
+      "slot": "stack",
+      "value": "custom",
+      "patterns": [
+        "custom code",
+        "custom coded",
+        "from scratch",
+        "hand coded"
+      ]
+    },
+    {
+      "label": "React",
+      "patterns": [
+        "react",
+        "reactjs",
+        "react.js"
+      ]
+    },
+    {
+      "label": "Next.js",
+      "patterns": [
+        "next.js",
+        "nextjs"
+      ]
+    },
+    {
+      "label": "Flutter",
+      "patterns": [
+        "flutter"
+      ]
+    },
+    {
+      "label": "React Native",
+      "patterns": [
+        "react native"
+      ]
+    },
+    {
+      "label": "Laravel / PHP",
+      "patterns": [
+        "laravel",
+        "php"
+      ]
+    },
+    {
+      "label": "Django / Python",
+      "patterns": [
+        "django",
+        "python"
+      ]
+    },
+    {
+      "label": "Node.js",
+      "patterns": [
+        "node.js",
+        "nodejs",
+        "node js"
+      ]
+    },
+    {
+      "label": "Hosting",
+      "patterns": [
+        "hosting",
+        "server"
+      ]
+    },
+    {
+      "label": "Domain",
+      "patterns": [
+        "domain",
+        "domain name"
+      ]
+    },
+    {
+      "label": "SSL certificate",
+      "patterns": [
+        "ssl",
+        "https"
+      ]
+    },
+    {
+      "label": "SEO",
+      "patterns": [
+        "seo",
+        "search engine optimisation",
+        "search engine optimization",
+        "google ranking"
+      ]
+    },
+    {
+      "label": "Responsive / mobile-friendly",
+      "patterns": [
+        "responsive",
+        "mobile friendly",
+        "mobile-friendly",
+        "mobile responsive",
+        "works on mobile"
+      ]
+    }
+  ],
+  "responsibility_items": [
+    {
+      "label": "content",
+      "patterns": [
+        "content",
+        "text",
+        "copy",
+        "website content"
+      ]
+    },
+    {
+      "label": "photos",
+      "patterns": [
+        "photos",
+        "photo",
+        "images",
+        "pictures",
+        "pics",
+        "product photos",
+        "product images"
+      ]
+    },
+    {
+      "label": "logo",
+      "patterns": [
+        "logo"
+      ]
+    },
+    {
+      "label": "product data",
+      "patterns": [
+        "product data",
+        "product details",
+        "product list",
+        "product descriptions",
+        "price list"
+      ]
+    },
+    {
+      "label": "hosting",
+      "patterns": [
+        "hosting",
+        "server"
+      ]
+    },
+    {
+      "label": "domain",
+      "patterns": [
+        "domain"
+      ]
+    },
+    {
+      "label": "app store accounts",
+      "patterns": [
+        "play store account",
+        "app store account",
+        "developer account",
+        "play store",
+        "app store"
+      ]
+    },
+    {
+      "label": "maintenance",
+      "patterns": [
+        "maintenance",
+        "updates",
+        "support"
+      ]
+    },
+    {
+      "label": "testing",
+      "patterns": [
+        "testing"
+      ]
+    },
+    {
+      "label": "data entry",
+      "patterns": [
+        "data entry",
+        "product upload",
+        "uploading products"
+      ]
+    },
+    {
+      "label": "videos",
+      "patterns": [
+        "videos",
+        "video"
+      ]
+    }
+  ]
+}
