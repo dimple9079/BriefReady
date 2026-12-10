@@ -1,0 +1,10 @@
+line-length = 200
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008"]
+
+[lint.per-file-ignores]
+"tests/*" = ["E402"]
+"alembic/versions/*" = ["E501"]

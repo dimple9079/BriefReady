@@ -1,0 +1,65 @@
+{
+  "samples": [
+    {
+      "id": "bakery-whatsapp-hinglish",
+      "title": "Bakery website (WhatsApp, Hinglish, with conflicts)",
+      "description": "Multi-message WhatsApp chat mixing English and Hinglish. Contains a budget and a deadline conflict, an explicit exclusion, a vague term and a hedged feature.",
+      "project_type": "website",
+      "language": "auto",
+      "tone": "short",
+      "conversation": {
+        "raw_text": "[12/10/26, 9:05 AM] Priya: Hi! We need a modern website for our bakery with online ordering. Budget is 40k.\n[12/10/26, 9:07 AM] Priya: Login nahi chahiye. Payment UPI se hona chahiye. Maybe a blog too.\n[12/10/26, 9:10 AM] Priya: Photos hum denge. Launch by 15th Jan.\n[12/10/26, 9:30 AM] Priya: Actually budget 60k tak ja sakte hai, and deadline 30th Jan."
+      }
+    },
+    {
+      "id": "clinic-booking-email",
+      "title": "Clinic appointment web app (email, English)",
+      "description": "A single detailed email with firm requirements, responsibilities and a few open decisions.",
+      "project_type": "web_app",
+      "language": "en",
+      "tone": "formal",
+      "conversation": {
+        "messages": [
+          {"sender": "Dr. Mehta", "text": "Hello, we would like to build a web app for our clinic so patients can book appointments online. It must have SMS reminders and an admin dashboard for our reception staff. We do not need online payments. We will provide the content and photos of the clinic. The app should be user-friendly and fast. We want it live by 1st March 2027."}
+        ]
+      }
+    },
+    {
+      "id": "fitness-app-numbered",
+      "title": "Fitness mobile app (numbered messages, platform conflict)",
+      "description": "Numbered messages with a genuine platform conflict and hedged features.",
+      "project_type": "mobile_app",
+      "language": "auto",
+      "tone": "formal",
+      "conversation": {
+        "raw_text": "1. Hey, I want a fitness app for my gym members. Only Android for now.\n2. Workout plans and push notifications chahiye. Login with OTP.\n3. Maybe a chat feature with trainers, not sure yet.\n4. iOS version bhi chahiye launch pe, members use iPhones.\n5. Budget around 1.5 lakh, need it in 2 months."
+      }
+    },
+    {
+      "id": "boutique-store-vague",
+      "title": "Boutique online store (single vague message)",
+      "description": "One short, vague request. Most decisions are missing; useful for showing Not Stated and clarification questions.",
+      "project_type": "ecommerce",
+      "language": "auto",
+      "tone": "short",
+      "conversation": {
+        "raw_text": "Bhai mujhe ek online store chahiye for my boutique, Myntra jaisa, ekdum premium look, jaldi chahiye."
+      }
+    },
+    {
+      "id": "cafe-branding",
+      "title": "Cafe branding (compatible restatements, no conflict)",
+      "description": "The client restates the same budget in two formats. This must NOT be flagged as a conflict.",
+      "project_type": "branding_design",
+      "language": "en",
+      "tone": "formal",
+      "conversation": {
+        "messages": [
+          {"id": "m1", "sender": "Arjun", "text": "We need a logo and a menu card for our new cafe. Budget is Rs 25,000."},
+          {"id": "m2", "sender": "Arjun", "text": "Just to confirm, the budget is 25k. We'd like 2 rounds of revisions and files in PNG and PDF."},
+          {"id": "m3", "sender": "Arjun", "text": "Colours should match our brand kit, which we will share."}
+        ]
+      }
+    }
+  ]
+}

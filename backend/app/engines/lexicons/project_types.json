@@ -1,0 +1,415 @@
+{
+  "_comment": "Decision slots per project type. A slot that no message addresses becomes a missing_decision finding (status missing, no evidence). 'detect' patterns are regular expressions (case-insensitive); a slot is also satisfied when an extracted finding carries the same slot. Slots that the extractor models directly (budget, deadline, page_scope, platform, content_owner, hosting_domain, payment_gateway, auth_method, admin_needs, shipping, store_publishing) are satisfied only by findings; 'detect' patterns apply to the remaining slots.",
+  "slots": {
+    "budget": {
+      "label": "Budget",
+      "severity": "high",
+      "detect": [
+        "budget",
+        "\\b(?:rs\\.?|inr|₹|\\$|usd)\\s*\\d",
+        "\\d+(?:\\.\\d+)?\\s*(?:k|lakh|lakhs|lac|thousand)\\b",
+        "\\bprice\\b",
+        "\\bcost\\b",
+        "\\bpaisa\\b",
+        "\\bpaise\\b",
+        "\\bkitna lagega\\b",
+        "\\bcharges\\b",
+        "\\bquote\\b"
+      ],
+      "question": {
+        "formal": "Could you please share the budget range for this project?",
+        "short": "What's your budget range for this?"
+      }
+    },
+    "deadline": {
+      "label": "Deadline / launch date",
+      "severity": "high",
+      "detect": [
+        "deadline",
+        "launch",
+        "\\bby\\s+(?:next|end|the|\\d)",
+        "\\bbefore\\b",
+        "\\btak\\b",
+        "\\bwithin\\b",
+        "\\bweeks?\\b",
+        "\\bmonths?\\b",
+        "\\bdays?\\b",
+        "\\bdin\\b",
+        "\\bhafte\\b",
+        "\\bmahine\\b",
+        "\\bdate\\b",
+        "\\bdiwali\\b",
+        "\\bholi\\b",
+        "\\bchristmas\\b",
+        "\\bnew year\\b"
+      ],
+      "question": {
+        "formal": "By what date do you need the project delivered or launched?",
+        "short": "What's the deadline for this?"
+      }
+    },
+    "content_owner": {
+      "label": "Content and media ownership",
+      "severity": "medium",
+      "detect": [
+        "content",
+        "photos?",
+        "images?",
+        "pictures",
+        "\\btext\\b",
+        "copywriting",
+        "product details",
+        "descriptions"
+      ],
+      "question": {
+        "formal": "Who will provide the text content, photos, and other media for the project?",
+        "short": "Who will send the content and photos?"
+      }
+    },
+    "hosting_domain": {
+      "label": "Hosting and domain",
+      "severity": "medium",
+      "detect": [
+        "hosting",
+        "domain",
+        "server",
+        "\\.com\\b",
+        "\\.in\\b"
+      ],
+      "question": {
+        "formal": "Do you already have a domain and hosting, or should we arrange them?",
+        "short": "Do you have a domain and hosting already?"
+      }
+    },
+    "page_scope": {
+      "label": "Pages / screens in scope",
+      "severity": "medium",
+      "detect": [
+        "\\d+\\s*(?:pages?|screens?)",
+        "\\bpages?\\b",
+        "\\bscreens?\\b",
+        "home page",
+        "about",
+        "sitemap",
+        "sections?"
+      ],
+      "question": {
+        "formal": "Which pages or screens should be included in the first version?",
+        "short": "Which pages/screens do you need?"
+      }
+    },
+    "design_reference": {
+      "label": "Design references and branding",
+      "severity": "low",
+      "detect": [
+        "reference",
+        "example",
+        "\\blike\\b",
+        "similar",
+        "colou?rs?",
+        "theme",
+        "brand",
+        "logo",
+        "jaisa",
+        "jaisi",
+        "jaise",
+        "design"
+      ],
+      "question": {
+        "formal": "Could you share any reference designs, brand colours, or examples you like?",
+        "short": "Any reference sites or brand colours to follow?"
+      }
+    },
+    "maintenance": {
+      "label": "Maintenance and support after launch",
+      "severity": "low",
+      "detect": [
+        "maintenance",
+        "support",
+        "updates",
+        "amc",
+        "after launch"
+      ],
+      "question": {
+        "formal": "Will you need maintenance or support after launch? If so, for how long?",
+        "short": "Need support/maintenance after launch?"
+      }
+    },
+    "payment_gateway": {
+      "label": "Payment method / gateway",
+      "severity": "high",
+      "detect": [
+        "payment",
+        "razorpay",
+        "stripe",
+        "paytm",
+        "phonepe",
+        "\\bupi\\b",
+        "cash on delivery",
+        "\\bcod\\b",
+        "gateway"
+      ],
+      "question": {
+        "formal": "Which payment methods should customers be able to use (for example UPI, cards, or cash on delivery)?",
+        "short": "Which payment options do you want - UPI, cards, COD?"
+      }
+    },
+    "catalog_size": {
+      "label": "Number of products / catalogue size",
+      "severity": "medium",
+      "detect": [
+        "\\d+\\+?\\s*(?:products?|items?|skus?)\\b"
+      ],
+      "question": {
+        "formal": "Approximately how many products will be listed at launch?",
+        "short": "Roughly how many products at launch?"
+      }
+    },
+    "shipping": {
+      "label": "Shipping and delivery handling",
+      "severity": "medium",
+      "detect": [
+        "shipping",
+        "delivery",
+        "courier",
+        "shiprocket",
+        "delhivery"
+      ],
+      "question": {
+        "formal": "How will orders be shipped or delivered, and should shipping charges be calculated on the site?",
+        "short": "How will you handle delivery/shipping?"
+      }
+    },
+    "platform": {
+      "label": "Target platforms (Android / iOS)",
+      "severity": "high",
+      "detect": [
+        "android",
+        "\\bios\\b",
+        "iphone",
+        "play store",
+        "app store",
+        "both platforms"
+      ],
+      "question": {
+        "formal": "Should the app be built for Android, iOS, or both?",
+        "short": "Android, iOS, or both?"
+      }
+    },
+    "store_publishing": {
+      "label": "App store publishing and accounts",
+      "severity": "medium",
+      "detect": [
+        "play store",
+        "app store",
+        "publish",
+        "developer account"
+      ],
+      "question": {
+        "formal": "Who will own the Google Play / Apple App Store developer accounts and handle publishing?",
+        "short": "Whose Play Store/App Store account will we publish on?"
+      }
+    },
+    "auth_method": {
+      "label": "Login / authentication method",
+      "severity": "medium",
+      "detect": [
+        "login",
+        "log in",
+        "sign in",
+        "signup",
+        "sign up",
+        "otp",
+        "password",
+        "google login",
+        "no login"
+      ],
+      "question": {
+        "formal": "Do users need to log in? If so, which method (OTP, email and password, or Google sign-in)?",
+        "short": "Do users need login? OTP, email, or Google?"
+      }
+    },
+    "admin_needs": {
+      "label": "Admin / management panel",
+      "severity": "medium",
+      "detect": [
+        "admin",
+        "dashboard",
+        "cms",
+        "manage",
+        "backend panel"
+      ],
+      "question": {
+        "formal": "Will you need an admin panel to manage content, users, or orders yourself?",
+        "short": "Do you need an admin panel to manage things yourself?"
+      }
+    },
+    "user_roles": {
+      "label": "User roles and permissions",
+      "severity": "medium",
+      "detect": [
+        "roles?",
+        "admin",
+        "staff",
+        "manager",
+        "permissions?",
+        "users?"
+      ],
+      "question": {
+        "formal": "Which types of users will use the system, and what should each be allowed to do?",
+        "short": "What user types/roles do you need?"
+      }
+    },
+    "deliverable_formats": {
+      "label": "Deliverable formats and files",
+      "severity": "medium",
+      "detect": [
+        "png",
+        "svg",
+        "pdf",
+        "jpeg",
+        "jpg",
+        "ai file",
+        "source file",
+        "formats?",
+        "print",
+        "files"
+      ],
+      "question": {
+        "formal": "In which file formats do you need the final designs (for example PNG, SVG, PDF, or source files)?",
+        "short": "Which file formats do you need?"
+      }
+    },
+    "revisions": {
+      "label": "Number of revision rounds",
+      "severity": "low",
+      "detect": [
+        "revisions?",
+        "changes",
+        "iterations?",
+        "rounds?"
+      ],
+      "question": {
+        "formal": "How many rounds of revisions would you like included?",
+        "short": "How many revision rounds?"
+      }
+    },
+    "channels": {
+      "label": "Marketing channels",
+      "severity": "high",
+      "detect": [
+        "instagram",
+        "facebook",
+        "google ads",
+        "linkedin",
+        "youtube",
+        "whatsapp",
+        "email marketing",
+        "seo",
+        "channels?"
+      ],
+      "question": {
+        "formal": "Which marketing channels should the campaign cover?",
+        "short": "Which channels - Instagram, Google, others?"
+      }
+    },
+    "goals_kpis": {
+      "label": "Goals and success metrics",
+      "severity": "medium",
+      "detect": [
+        "goal",
+        "target",
+        "leads",
+        "sales",
+        "followers",
+        "kpi",
+        "roi",
+        "conversions?"
+      ],
+      "question": {
+        "formal": "What outcome should the work achieve, and how will success be measured?",
+        "short": "What result are you aiming for (leads, sales, followers)?"
+      }
+    }
+  },
+  "project_types": {
+    "website": {
+      "label": "Website",
+      "slots": [
+        "budget",
+        "deadline",
+        "page_scope",
+        "content_owner",
+        "hosting_domain",
+        "design_reference",
+        "maintenance"
+      ]
+    },
+    "ecommerce": {
+      "label": "E-commerce store",
+      "slots": [
+        "budget",
+        "deadline",
+        "payment_gateway",
+        "catalog_size",
+        "shipping",
+        "content_owner",
+        "hosting_domain",
+        "admin_needs"
+      ]
+    },
+    "mobile_app": {
+      "label": "Mobile app",
+      "slots": [
+        "budget",
+        "deadline",
+        "platform",
+        "auth_method",
+        "admin_needs",
+        "store_publishing",
+        "design_reference",
+        "maintenance"
+      ]
+    },
+    "web_app": {
+      "label": "Web application",
+      "slots": [
+        "budget",
+        "deadline",
+        "user_roles",
+        "auth_method",
+        "admin_needs",
+        "hosting_domain",
+        "maintenance"
+      ]
+    },
+    "branding_design": {
+      "label": "Branding / design",
+      "slots": [
+        "budget",
+        "deadline",
+        "deliverable_formats",
+        "revisions",
+        "design_reference"
+      ]
+    },
+    "marketing": {
+      "label": "Marketing campaign",
+      "slots": [
+        "budget",
+        "deadline",
+        "channels",
+        "goals_kpis",
+        "content_owner"
+      ]
+    },
+    "other": {
+      "label": "Other",
+      "slots": [
+        "budget",
+        "deadline",
+        "revisions"
+      ]
+    }
+  }
+}

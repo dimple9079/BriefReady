@@ -1,0 +1,21 @@
+{
+  "_comment": "Vague terms never become confirmed specifications. Each produces a vague_term finding (status unclear) and a clarification question. {term} is replaced with the client's exact wording.",
+  "default_question": {
+    "formal": "You mentioned \"{term}\". Could you please describe what \"{term}\" means for this project, ideally with an example or a measurable expectation?",
+    "short": "When you say \"{term}\", what exactly do you mean? An example would help."
+  },
+  "terms": [
+    {"term": "modern", "aspect": "visual style", "severity": "medium", "variants": ["modern", "modern look", "modern design", "trendy", "latest design", "stylish", "sleek"]},
+    {"term": "simple", "aspect": "scope or visual style", "severity": "medium", "variants": ["simple", "basic", "minimal", "minimalist", "clean", "sada", "saada", "simple sa"]},
+    {"term": "professional", "aspect": "visual style and tone", "severity": "medium", "variants": ["professional", "professional look", "corporate look", "classy"]},
+    {"term": "attractive", "aspect": "visual style", "severity": "low", "variants": ["attractive", "beautiful", "eye catching", "eye-catching", "sundar", "accha dikhna", "acha dikhe", "achha dikhe", "mast", "badhiya", "zabardast", "cool", "nice", "good looking", "premium look", "premium", "unique", "kuch alag"]},
+    {"term": "user-friendly", "aspect": "usability", "severity": "medium", "variants": ["user friendly", "user-friendly", "easy to use", "easy", "intuitive", "smooth", "aasan"]},
+    {"term": "fast", "aspect": "performance", "severity": "medium", "variants": ["fast", "fast loading", "quick loading", "high performance", "tez"]},
+    {"term": "soon", "aspect": "timeline", "severity": "high", "variants": ["asap", "as soon as possible", "soon", "urgent", "urgently", "quickly", "jaldi", "jaldi se", "jald", "fatafat", "immediately"], "question": {"formal": "You mentioned \"{term}\". Could you please share a specific launch date or deadline?", "short": "\"{term}\" - what is the exact date you need it by?"}},
+    {"term": "affordable", "aspect": "budget", "severity": "high", "variants": ["affordable", "cheap", "low budget", "budget friendly", "budget-friendly", "reasonable", "reasonable price", "sasta", "kam budget", "tight budget", "budget tight"], "question": {"formal": "You mentioned \"{term}\". Could you please share the budget range you have in mind?", "short": "\"{term}\" - what budget range are you thinking of?"}},
+    {"term": "secure", "aspect": "security expectations", "severity": "medium", "variants": ["secure", "safe", "highly secure"]},
+    {"term": "scalable", "aspect": "scale expectations", "severity": "low", "variants": ["scalable", "future proof", "future-proof"]},
+    {"term": "best", "aspect": "quality expectations", "severity": "low", "variants": ["best", "top class", "world class", "perfect", "ekdum best"]},
+    {"term": "like a reference site", "aspect": "reference", "severity": "medium", "pattern": "(?:like|similar to|same as|jaisa|jaisi|jaise)\\s+(?:the\\s+)?(?:amazon|flipkart|swiggy|zomato|instagram|uber|airbnb|myntra|meesho|apple|nykaa|ola|netflix|youtube)\\b|\\b(?:amazon|flipkart|swiggy|zomato|instagram|uber|airbnb|myntra|meesho|nykaa)\\s+(?:jaisa|jaisi|jaise|like)\\b", "question": {"formal": "You referred to \"{term}\". Which specific aspects (layout, features, flow, or visual style) should we take from it?", "short": "\"{term}\" - which parts exactly? Look, features, or flow?"}}
+  ]
+}
