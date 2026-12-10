@@ -55,3 +55,28 @@ Status: **DRAFT for owner approval.** The 27 features were derived from the Phas
 | Stateless core (no DB access) | `api/routes/core.py` | `test_api_core.py::test_analyze_core_does_not_touch_db` |
 | Contract sync (OpenAPI file and contract doc) | `scripts/export_openapi.py` | `test_contract.py` |
 | PostgreSQL compatibility | `alembic/`, `db/session.py` | Full suite with `TEST_DATABASE_URL=postgresql://…` |
+
+## Frontend coverage (Phase 2)
+
+| # | Feature | Where in the UI | Frontend module |
+|---|---|---|---|
+| 1–3 | Input (paste or per message), WhatsApp, Hinglish | /analyze, project → Conversation | `components/analysis/ConversationComposer.tsx`, `features/project/ConversationPanel.tsx` |
+| 4 | Project-type context | /analyze sidebar, new-project dialog, project settings | `pages/InstantPage.tsx`, `pages/ProjectsPage.tsx`, `features/project/ProjectSettingsDialog.tsx` |
+| 5 | Samples and Instant Demo | /analyze samples list; landing "Guest workspace" | `pages/InstantPage.tsx`, `pages/LandingPage.tsx` |
+| 6 | Evidence with exact quotes | Highlighted spans in the thread, quotes on cards (two-way linking) | `MessageThread.tsx`, `FindingCard.tsx` |
+| 7–10 | Confirmed / unclear / missing / conflict | Status badges (icon + label + colour), filters, conflict sides | `StatusBadge.tsx`, `FindingsBoard.tsx` |
+| 11 | V1–V6 verification | Brief gate ("Ready / Not ready"), held-back list, /how-it-works | `BriefDocument.tsx`, `pages/HowItWorksPage.tsx` |
+| 12 | Optional LLM | Opt-in checkbox only when `/health` reports `llm_configured`; mode badge on every result | `pages/InstantPage.tsx`, `ModeBadge.tsx` |
+| 13–14 | Review and conflict resolution | Project → Review | `features/project/ReviewPanel.tsx`, `ReviewDialogs.tsx` |
+| 15–16 | Confirmed-only brief, not stated, exclusions | /analyze "Brief & export", project → Brief & export | `BriefDocument.tsx`, `features/project/BriefPanel.tsx` |
+| 17–18 | Questions and tones | Questions tabs, tone toggles | `QuestionsList.tsx`, `features/project/QuestionsPanel.tsx` |
+| 19 | Accounts, guest login | /login, /register, "Continue as guest" | `pages/AuthPage.tsx`, `auth/*` |
+| 20–21 | Projects and persistence | /projects, /projects/:id, settings and reset | `pages/ProjectsPage.tsx`, `pages/ProjectPage.tsx` |
+| 22 | Deliverables checklist | Project → Questions & checklist | `features/project/QuestionsPanel.tsx` |
+| 23 | Coverage meter | Result and project headers | `CoverageMeter.tsx` |
+| 24 | Versions and compare | Project → Versions | `features/project/VersionsPanel.tsx` |
+| 25 | Members and share links | Project → Sharing; /shared/:token | `features/project/SharingPanel.tsx`, `pages/SharedPage.tsx` |
+| 26 | Markdown / PDF export | Brief tabs | `api/client.ts` (`download`) |
+| 27 | Webhooks | Project → Webhooks (owner only) | `features/project/WebhooksPanel.tsx` |
+
+Known gap: the shared view has no evidence highlighting (D-020).
