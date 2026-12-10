@@ -80,3 +80,15 @@ Status: **DRAFT for owner approval.** The 27 features were derived from the Phas
 | 27 | Webhooks | Project → Webhooks (owner only) | `features/project/WebhooksPanel.tsx` |
 
 Known gap: the shared view has no evidence highlighting (D-020).
+
+## Phase 3 additions
+
+| Feature | Where | Files |
+|---|---|---|
+| India-specific checks: advance payment and GST/invoice questions (plus existing ₹, lakh, UPI, COD) | Missing info and questions for every project type | `backend/app/engines/lexicons/project_types.json` (D-026) |
+| Budget, advance and revision prompts on every project type | Same | ↑ |
+| Instant autosave and Clear data (browser only) | /analyze | `frontend/src/lib/instantDraft.ts`, `pages/InstantPage.tsx` (D-027) |
+| Copy brief | Brief tabs (instant and project) | `components/ui/CopyButton.tsx`, `lib/clipboard.ts` |
+| Dark mode | Nav toggle, follows system setting | `lib/theme.ts`, `styles/index.css` (D-028) |
+| Devanagari in PDF exports | PDF downloads | `backend/app/services/export_service.py`, `app/assets/fonts/` (D-029) |
+| Reanalysis notice with carried-over review count | Project → Review | `pages/ProjectPage.tsx`, `features/project/ConversationPanel.tsx` |

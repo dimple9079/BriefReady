@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -53,11 +54,17 @@ def _order_key(f: Finding, ev_pos: dict[str, tuple[int, int]]) -> tuple:
     return (1 if f.type == FindingType.conflict else 0, *pos)
 
 
-async def run_analysis(req: AnalyzeRequest, lex: Lexicon, provider: LLMProvider | None, *, llm_configured: bool,
-                       llm_unavailable_reason: str | None = None) -> AnalyzeResponse:
+def _extract_stage(req: AnalyzeRequest, lex: Lexicon):
     messages, fmt, warnings = parse_conversation(req.conversation, lex)
     registry = EvidenceRegistry(messages)
     extracted = RuleExtractor(lex, registry).extract(messages)
+    return messages, fmt, warnings, registry, extracted
+
+
+async def run_analysis(req: AnalyzeRequest, lex: Lexicon, provider: LLMProvider | None, *, llm_configured: bool,
+                       llm_unavailable_reason: str | None = None) -> AnalyzeResponse:
+    # CPU-bound stages run in a worker thread so one large analysis never stalls the event loop for other requests.
+    messages, fmt, warnings, registry, extracted = await asyncio.to_thread(_extract_stage, req, lex)
 
     status = LLMStatus(configured=llm_configured, attempted=False, succeeded=False)
     mode = AnalysisMode.rules_only
@@ -86,6 +93,11 @@ async def run_analysis(req: AnalyzeRequest, lex: Lexicon, provider: LLMProvider 
         status.fallback_reason = llm_unavailable_reason
         mode = AnalysisMode.rules_fallback
 
+    return await asyncio.to_thread(_finish, req, lex, messages, fmt, warnings, registry, extracted, status, mode)
+
+
+def _finish(req: AnalyzeRequest, lex: Lexicon, messages, fmt, warnings, registry, extracted, status: LLMStatus,
+            mode: AnalysisMode) -> AnalyzeResponse:
     findings = _dedupe(extracted)
 
     # Conflicts are detected on firm statements, then members are flagged.
@@ -95,7 +107,8 @@ async def run_analysis(req: AnalyzeRequest, lex: Lexicon, provider: LLMProvider 
     for conflict, _ in pairs:
         findings.append(conflict)
 
-    ev_pos = {e.id: (next(m.index for m in messages if m.id == e.message_id), e.start) for e in registry.items}
+    msg_index = {m.id: m.index for m in messages}
+    ev_pos = {e.id: (msg_index[e.message_id], e.start) for e in registry.items}
     findings.sort(key=lambda f: _order_key(f, ev_pos))
     for i, f in enumerate(findings, 1):
         f.id = f"F{i}"

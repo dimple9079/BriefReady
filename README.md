@@ -5,8 +5,8 @@ BriefReady turns messy client chats into a verified project brief. Every confirm
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Backend, processing engine, database, API and docs (`/backend`, `/docs`) | Merged (PR #1) |
-| 2 | Frontend (`/frontend`), integrated with the Phase 1 API | In review |
-| 3 | Integration, end-to-end testing and deployment | Not started |
+| 2 | Frontend (`/frontend`), integrated with the Phase 1 API | Merged (PR #2) |
+| 3 | Final optimisation, completion, end-to-end testing and deployment readiness | In review |
 
 Start here:
 

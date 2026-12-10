@@ -1,6 +1,6 @@
 import { safeFilename } from '../lib/format'
-import { ArrowRight, Download, FileText, Pencil, RotateCcw } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { ArrowRight, Download, FileText, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { coreApi } from '../api/endpoints'
 import { saveFile } from '../api/client'
@@ -16,6 +16,7 @@ import { ModeBadge, modeExplanation } from '../components/analysis/ModeBadge'
 import { QuestionsList } from '../components/analysis/QuestionsList'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { CopyButton } from '../components/ui/CopyButton'
 import { SkeletonCard } from '../components/ui/EmptyState'
 import { SelectField, TextField } from '../components/ui/Field'
 import { ErrorNotice, Notice } from '../components/ui/Notice'
@@ -24,22 +25,25 @@ import { LANGUAGES, PROJECT_TYPES, languageLabel, projectTypeLabel, toneLabel } 
 import { saveConversationAsProject } from '../lib/saveToWorkspace'
 import { useAsync } from '../lib/useAsync'
 import { useHealth } from '../lib/useHealth'
+import { clearInstant, loadInstant, saveInstant, type InstantSettings } from '../lib/instantDraft'
 
 type Tab = 'findings' | 'questions' | 'brief'
 
-interface Settings {
-  name: string
-  projectType: ProjectType
-  language: Language
-  tone: Tone
-  useLlm: boolean
-}
+type Settings = InstantSettings
 
-/** In-memory cache so leaving and returning to the page within a session keeps the last analysis. Nothing is persisted. */
-const memo: { draft: ConversationDraft; settings: Settings; result: AnalyzeResponse | null } = {
-  draft: emptyDraft(),
-  settings: { name: '', projectType: 'website', language: 'auto', tone: 'formal', useLlm: false },
+const DEFAULT_SETTINGS: Settings = { name: '', projectType: 'website', language: 'auto', tone: 'formal', useLlm: false }
+
+/**
+ * In-memory cache so leaving and returning to the page keeps the last analysis. The input draft and settings are
+ * also autosaved to this browser's localStorage (never to the server) and restored on the next visit; the
+ * analysis result is kept in memory only. "Clear data" wipes both.
+ */
+const stored = typeof window === 'undefined' ? null : loadInstant(DEFAULT_SETTINGS)
+const memo: { draft: ConversationDraft; settings: Settings; result: AnalyzeResponse | null; restored: boolean } = {
+  draft: stored?.draft ?? emptyDraft(),
+  settings: stored?.settings ?? DEFAULT_SETTINGS,
   result: null,
+  restored: !!stored && !draftIsEmpty(stored.draft),
 }
 
 function questionText(q: Question, tone: Tone): Question {
@@ -66,6 +70,23 @@ export function InstantPage() {
   const [briefError, setBriefError] = useState<ApiError | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<ApiError | null>(null)
+  const [restored, setRestored] = useState(memo.restored)
+  const [autosave, setAutosave] = useState<'on' | 'off'>('on')
+  // Synchronous guards so a double click / double Enter can never start two requests before React re-renders.
+  const analyzeInFlight = useRef(false)
+  const saveInFlight = useRef(false)
+
+  // Debounced autosave of the input (draft + settings) to localStorage.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (draftIsEmpty(draft) && !settings.name) {
+        clearInstant()
+        return
+      }
+      setAutosave(saveInstant(draft, settings) ? 'on' : 'off')
+    }, 400)
+    return () => window.clearTimeout(t)
+  }, [draft, settings])
 
   const llmAvailable = health.data?.llm_configured ?? false
   const updateDraft = (d: ConversationDraft) => {
@@ -92,6 +113,8 @@ export function InstantPage() {
   }
 
   const analyze = async () => {
+    if (analyzeInFlight.current || draftIsEmpty(draft)) return
+    analyzeInFlight.current = true
     setAnalyzing(true)
     setError(null)
     setBrief(null)
@@ -112,6 +135,7 @@ export function InstantPage() {
     } catch (e) {
       setError(await toApiError(e))
     } finally {
+      analyzeInFlight.current = false
       setAnalyzing(false)
     }
   }
@@ -121,6 +145,25 @@ export function InstantPage() {
     setResult(null)
     setBrief(null)
     setActiveEvidence(null)
+  }
+
+  /** Clear data: forget the draft, settings and result in memory and in this browser's storage. */
+  const clearData = () => {
+    if (!window.confirm('Clear the conversation, settings and results from this browser? This cannot be undone.')) return
+    clearInstant()
+    memo.draft = emptyDraft()
+    memo.settings = DEFAULT_SETTINGS
+    memo.result = null
+    memo.restored = false
+    setDraft(memo.draft)
+    setSettings(DEFAULT_SETTINGS)
+    setBriefTone(DEFAULT_SETTINGS.tone)
+    setComposerKey((k) => k + 1)
+    setResult(null)
+    setBrief(null)
+    setError(null)
+    setActiveEvidence(null)
+    setRestored(false)
   }
 
   const generateBrief = useCallback(
@@ -154,7 +197,8 @@ export function InstantPage() {
   }
 
   const reviewInWorkspace = async () => {
-    if (!result) return
+    if (!result || saveInFlight.current) return
+    saveInFlight.current = true
     setSaving(true)
     setSaveError(null)
     try {
@@ -171,6 +215,7 @@ export function InstantPage() {
     } catch (e) {
       setSaveError(await toApiError(e))
     } finally {
+      saveInFlight.current = false
       setSaving(false)
     }
   }
@@ -201,14 +246,23 @@ export function InstantPage() {
               }}
               className="flex flex-col gap-5"
             >
+              {restored ? (
+                <Notice>Restored your last draft from this browser. Use “Clear data” to remove it.</Notice>
+              ) : null}
               <ConversationComposer key={composerKey} draft={draft} onChange={updateDraft} disabled={analyzing} />
               {error ? <ErrorNotice error={error} title="Analysis failed" /> : null}
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" size="lg" loading={analyzing} disabled={draftIsEmpty(draft)} icon={analyzing ? undefined : <ArrowRight size={18} aria-hidden="true" />}>
                   {analyzing ? 'Analysing…' : 'Analyse conversation'}
                 </Button>
+                <Button type="button" variant="ghost" onClick={clearData} disabled={analyzing || (draftIsEmpty(draft) && !settings.name && !restored)} icon={<Trash2 size={16} aria-hidden="true" />}>
+                  Clear data
+                </Button>
                 <p className="text-sm text-muted">
                   {llmAvailable && settings.useLlm ? 'The AI step is on: message text is sent to the configured AI provider.' : 'Rules-only: your text is not sent to any AI provider.'}
+                </p>
+                <p className="w-full text-xs text-muted">
+                  {autosave === 'on' ? 'Your draft is autosaved in this browser only, not on the server.' : 'Autosave is unavailable in this browser (storage is blocked or full).'}
                 </p>
               </div>
             </form>
@@ -276,7 +330,7 @@ export function InstantPage() {
 
   return (
     <div>
-      <section className="bg-ink text-on-dark">
+      <section data-band className="bg-ink text-on-dark">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end">
           <div>
             <p className="eyebrow mb-3 text-accent">Analysis complete</p>
@@ -310,6 +364,9 @@ export function InstantPage() {
             {saveError ? <ErrorNotice error={saveError} title="Could not open the workspace" className="mt-2" /> : null}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="ghost" onClick={clearData} icon={<Trash2 size={16} aria-hidden="true" />}>
+              Clear data
+            </Button>
             <Button variant="secondary" onClick={reset} icon={<RotateCcw size={16} aria-hidden="true" />}>
               Edit input
             </Button>
@@ -362,6 +419,7 @@ export function InstantPage() {
                     options={[{ value: 'formal', label: toneLabel.formal }, { value: 'short', label: toneLabel.short }]}
                   />
                   <div className="ml-auto flex flex-wrap gap-2">
+                    <CopyButton text={brief?.markdown} label="Copy brief" disabled={briefBusy !== null} />
                     <Button variant="secondary" size="sm" loading={briefBusy === 'md'} disabled={briefBusy !== null} onClick={() => void exportFile('md')} icon={<FileText size={16} aria-hidden="true" />}>
                       Markdown
                     </Button>

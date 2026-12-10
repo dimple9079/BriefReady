@@ -30,6 +30,15 @@ No login or AI key is needed. Instant analysis is anonymous, and the "guest work
 
 No secrets live in the frontend. In production, add the frontend origin to the backend's `CORS_ORIGINS`.
 
+### Deploying the frontend
+
+```bash
+VITE_API_BASE_URL=https://your-api.example.com npm run build   # VITE_* values are baked in at build time
+# upload dist/ to any static host (Netlify, Cloudflare Pages, Vercel, GitHub Pages, S3...)
+```
+
+With `VITE_ROUTER_MODE=browser`, the host must serve `index.html` for unknown paths (an SPA fallback, e.g. Netlify `/* /index.html 200`). On hosts without one, build with `VITE_ROUTER_MODE=hash`.
+
 ## Scripts
 
 | Script | What it does |
@@ -42,6 +51,17 @@ No secrets live in the frontend. In production, add the frontend origin to the b
 | `npm run gen:api` | Regenerate `src/api/schema.gen.ts` from `docs/openapi.json` |
 
 `src/test/contract.test.ts` checks every method and path called in `src/api/endpoints.ts` against `docs/openapi.json`, so the frontend cannot call a route the backend doesn't have.
+
+### Browser checks (`e2e/`)
+
+Plain Node scripts that drive a real browser against a running backend and `vite preview`. Playwright is not a project dependency; install it separately (`npm i -g playwright && npx playwright install chromium`, or run with `NODE_PATH` pointing at an existing install). Set `APP_URL` if the app is not on `http://localhost:5173`.
+
+| Script | What it checks |
+|---|---|
+| `node e2e/journey.mjs` | Full anonymous and signed-in journey (35 checks): analysis, statuses, evidence, review, confirmed-only brief, exports, autosave/Clear data, reanalysis keeps reviews, access control, no overflow at 360/768/1280 px |
+| `node e2e/perf.mjs` | Load timings, JS transferred per route, API calls per action |
+| `node e2e/large.mjs` | 200-message conversation (API maximum): render time and click latency |
+| `node e2e/shots-theme.mjs` | Light/dark screenshots for visual review |
 
 ## Structure
 

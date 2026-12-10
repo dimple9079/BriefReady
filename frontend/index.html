@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F3EFE3" />
     <meta name="description" content="BriefReady turns client chats into verified, confirmed-only project briefs. Every requirement links back to the client's own words." />
+    <script>
+      // Apply the saved or system theme before first paint to avoid a light flash (D-028).
+      try {
+        var t = localStorage.getItem('briefready.theme')
+        if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark')
+      } catch (e) {}
+    </script>
     <title>BriefReady · Client chats into verified briefs</title>
   </head>
   <body>

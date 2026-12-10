@@ -12,6 +12,10 @@ from app.schemas.brief import Brief
 
 FONTS = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 SAFE_NAME = re.compile(r"[^A-Za-z0-9_\-]+")
+# Devanagari (U+0900-U+097F) and Devanagari Extended (U+A8E0-U+A8FF). DejaVu Sans has no glyphs for these,
+# so Noto Sans Devanagari is registered as a fallback font, and HarfBuzz shaping (conjuncts, matra placement)
+# is switched on only when the brief actually contains Devanagari, keeping Latin-only exports fast. (D-029)
+DEVANAGARI = re.compile(r"[\u0900-\u097F\uA8E0-\uA8FF]")
 
 
 def safe_filename(name: str | None, ext: str) -> str:
@@ -34,11 +38,20 @@ def to_pdf(brief: Brief) -> bytes:
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_font("DejaVu", "", str(FONTS / "DejaVuSans.ttf"))
     pdf.add_font("DejaVu", "B", str(FONTS / "DejaVuSans-Bold.ttf"))
+    markdown = render_markdown(brief)
+    if DEVANAGARI.search(markdown):
+        pdf.add_font("NotoDeva", "", str(FONTS / "NotoSansDevanagari-Regular.ttf"))
+        pdf.add_font("NotoDeva", "B", str(FONTS / "NotoSansDevanagari-Bold.ttf"))
+        pdf.set_fallback_fonts(["NotoDeva"], exact_match=False)
+        try:
+            pdf.set_text_shaping(True)
+        except Exception:  # uharfbuzz missing: glyphs still render via the fallback font, unshaped
+            pass
     pdf.set_title(f"{brief.project_name or 'Project'} - Verified Brief")
     pdf.set_creator("BriefReady")
     pdf.add_page()
     width = pdf.w - pdf.l_margin - pdf.r_margin
-    for line in render_markdown(brief).splitlines():
+    for line in markdown.splitlines():
         if not line.strip():
             pdf.ln(2)
             continue

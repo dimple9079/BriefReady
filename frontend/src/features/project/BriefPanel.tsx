@@ -6,6 +6,7 @@ import { toApiError, type ApiError } from '../../api/errors'
 import type { BriefResponse, Tone } from '../../api/types'
 import { BriefDocument } from '../../components/analysis/BriefDocument'
 import { Button } from '../../components/ui/Button'
+import { CopyButton } from '../../components/ui/CopyButton'
 import { SkeletonCard } from '../../components/ui/EmptyState'
 import { ErrorNotice } from '../../components/ui/Notice'
 import { Segmented } from '../../components/ui/Segmented'
@@ -55,6 +56,7 @@ export function BriefPanel({ projectId, defaultTone }: { projectId: string; defa
           Regenerate
         </Button>
         <div className="ml-auto flex flex-wrap gap-2">
+          <CopyButton text={brief?.markdown} label="Copy brief" disabled={busy !== null} />
           <Button variant="secondary" size="sm" loading={busy === 'md'} disabled={busy !== null} onClick={() => void exportFile('md')} icon={<FileText size={16} aria-hidden="true" />}>
             Markdown
           </Button>

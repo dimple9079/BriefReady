@@ -30,7 +30,7 @@ function CreateProjectDialog({ open, onClose }: { open: boolean; onClose: () => 
     const hasMessages = Boolean(conv.raw_text || conv.messages)
     if (analyseNow && hasMessages) await projectsApi.analyze(p.id, { use_llm: false, tone, create_version: true, preserve_review: false })
     navigate(`/projects/${p.id}${analyseNow && hasMessages ? '' : '?tab=conversation'}`)
-  })
+  }, { exclusive: true })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

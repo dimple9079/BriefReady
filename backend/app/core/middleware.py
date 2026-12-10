@@ -74,3 +74,40 @@ class RequestContextMiddleware:
 
 class _TooLarge(Exception):
     pass
+
+
+class UnhandledErrorMiddleware:
+    """Innermost guard: turn unexpected exceptions into the standard JSON 500 *inside* the CORS layer.
+
+    Starlette's own catch-all runs outside every middleware, so its 500 carries no CORS headers and browsers
+    report it as a network failure. Catching here keeps the safe error body and lets the client show it.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def track(msg: Message) -> None:
+            nonlocal started
+            if msg["type"] == "http.response.start":
+                started = True
+            await send(msg)
+
+        try:
+            await self.app(scope, receive, track)
+        except _TooLarge:
+            raise
+        except Exception:
+            log.exception("Unhandled error on %s %s", scope.get("method"), scope.get("path"))
+            if started:
+                raise
+            rid = scope.get("state", {}).get("request_id")
+            body = json.dumps({"error": {"code": "internal_error", "message": "An unexpected error occurred.",
+                                         **({"request_id": rid} if rid else {})}}).encode()
+            await send({"type": "http.response.start", "status": 500, "headers": [(b"content-type", b"application/json")]})
+            await send({"type": "http.response.body", "body": body})

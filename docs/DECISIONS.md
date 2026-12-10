@@ -128,3 +128,31 @@ A guest session is a backend demo user and lasts as long as its token (180 minut
 ## D-023 Export filenames
 
 The export endpoints only accept `filename` values matching `^[A-Za-z0-9 _\-.]+$`. The frontend sanitises the project name (`safeFilename`) and falls back to `briefready-brief`, instead of sending names with punctuation that the API rejects.
+
+## D-024 Route code-splitting and batched project list
+
+Measured first (`frontend/e2e/perf.mjs`, timed API calls). Every page except the landing page is loaded with `React.lazy`, and the Instant page is prefetched when the browser is idle. Landing JavaScript went from 617 KB to about 520 KB raw (gzip 204 → 180 KB); the rest of the entry chunk is react-dom, react-router, gsap (landing hero) and axios. `GET /projects` used several queries per project; it now batches message counts, latest versions and stored findings/questions for all listed projects (31 projects × 50 messages: 217 → 24 ms). Coverage in the list is computed from the same stored data as `/coverage`, and a test keeps them equal. Mutating buttons ignore repeat clicks while a request is in flight.
+
+## D-025 CPU-bound work off the event loop
+
+Analysis stages, brief rendering and PDF/Markdown exports run in `asyncio.to_thread`, so one large analysis or PDF no longer stalls other requests (`/health` worst case under 8 parallel 200-message analyses and 4 PDFs: 2.1 s → 0.5–1.0 s). The app is stateless; scale with `WEB_CONCURRENCY` workers (Docker default 1). No queue, cache or extra service was added because measurements did not need one.
+
+## D-026 Advance payment, GST/invoice and revisions slots
+
+India-specific missing-decision checks were limited to UPI, COD and rupee formats. `advance_payment` (medium) and `gst_invoice` (low) slots were added, and `revisions` now applies to every project type. They only produce missing-information items and client questions (formal and short). BriefReady still does no invoicing, payments or contracts. "Advance booking" does not count as an advance payment. New slots lower coverage scores slightly for conversations that never mention payment terms.
+
+## D-027 Instant autosave and Clear data
+
+The Instant page stores the draft conversation and last result in `localStorage` (`briefready.instant.v1`), debounced, so nothing is sent to or stored on the server. "Clear data" wipes the draft, result and storage after confirmation. Project data is already saved server-side; "Reset project" clears it.
+
+## D-028 Dark mode
+
+Dark mode remaps the existing colour tokens under `:root[data-theme='dark']`; components are unchanged. Sections marked `data-band` (the light "paper" bands of the Phase 2 theme) keep their light tokens so the design reads the same. The choice is saved in `briefready.theme` and defaults to the system setting; an inline script in `index.html` sets it before first paint.
+
+## D-029 Devanagari in PDF exports
+
+Core PDF fonts cannot draw Devanagari, and such text was silently dropped from PDFs. When the brief contains Devanagari, the export registers Noto Sans Devanagari (OFL, bundled in `app/assets/fonts`) as a fallback font and enables HarfBuzz text shaping (`uharfbuzz`). Latin-only briefs (including romanised Hinglish) skip this, because shaping makes PDF rendering about 2–3× slower.
+
+## D-030 Error responses keep CORS headers
+
+Starlette's catch-all 500 handler runs outside every middleware, so its response had no CORS headers and the browser reported "could not reach the API" instead of the error. An innermost middleware now returns the standard JSON 500 inside the CORS layer, and CORS is the outermost middleware so 413 responses are readable too. Found through a 200-message test whose budget conflict summary exceeded the schema's length limits; conflict titles now list distinct values (up to six) and summaries are clipped, while every evidence side is kept.

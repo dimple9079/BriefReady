@@ -94,6 +94,11 @@ def _platform_set(value: str) -> tuple[set[str], bool]:
     return {i for i in items if i}, exclusive
 
 
+def _clip(text: str, limit: int) -> str:
+    """Fit summary text to the schema limit. Full evidence stays in `sides`; only the summary is shortened."""
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
 class ConflictDetector:
     def __init__(self, lex: Lexicon, registry: EvidenceRegistry, messages: list[Message]) -> None:
         self.lex = lex
@@ -162,15 +167,17 @@ class ConflictDetector:
             title = f"Conflicting responsibility for {item}"
             sev = Severity.medium
         else:
-            values = " vs ".join(f.matched_terms[0] if f.matched_terms else v for f, v in involved)
+            # Distinct values only: repeated restatements of the same value add nothing to the title.
+            distinct = list(dict.fromkeys(f.matched_terms[0] if f.matched_terms else v for f, v in involved))
+            values = " vs ".join(distinct[:6]) + (f" (+{len(distinct) - 6} more)" if len(distinct) > 6 else "")
             title = f"Conflicting {SLOT_LABELS.get(slot, slot)}: {values}"
             sev = Severity.high if slot in ("budget", "deadline", "platform", "stack") else Severity.medium
         rationale = "Firm statements in " + ", ".join(dict.fromkeys(s.message_id for s in sides)) + " are incompatible."
         if suggested:
             rationale += " The latest message reads like a correction, but the client must confirm."
         conflict = Finding(
-            id="", type=FindingType.conflict, status=FindingStatus.conflict, severity=sev, title=title,
-            statement=" / ".join(f'"{f.statement}"' for f, _ in involved), category=slot.split(":")[0], slot=slot,
+            id="", type=FindingType.conflict, status=FindingStatus.conflict, severity=sev, title=_clip(title, 500),
+            statement=_clip(" / ".join(f'"{f.statement}"' for f, _ in involved), 4000), category=slot.split(":")[0], slot=slot,
             evidence_ids=[s.evidence_id for s in sides], rationale=rationale, source=FindingSource.rules,
             conflict=ConflictDetail(slot=slot, sides=sides, suggested_evidence_id=suggested),
             related_finding_ids=[],  # filled after IDs are assigned

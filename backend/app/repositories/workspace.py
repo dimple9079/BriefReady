@@ -53,6 +53,40 @@ async def clear_messages(db: AsyncSession, project_id: str) -> None:
     await db.execute(delete(ProjectMessage).where(ProjectMessage.project_id == project_id))
 
 
+async def message_counts(db: AsyncSession, project_ids: list[str]) -> dict[str, int]:
+    if not project_ids:
+        return {}
+    rows = await db.execute(select(ProjectMessage.project_id, func.count()).where(ProjectMessage.project_id.in_(project_ids))
+                            .group_by(ProjectMessage.project_id))
+    return {pid: int(n) for pid, n in rows.all()}
+
+
+async def latest_version_numbers(db: AsyncSession, project_ids: list[str]) -> dict[str, int]:
+    if not project_ids:
+        return {}
+    rows = await db.execute(select(ProjectVersion.project_id, func.max(ProjectVersion.number))
+                            .where(ProjectVersion.project_id.in_(project_ids)).group_by(ProjectVersion.project_id))
+    return {pid: int(n or 0) for pid, n in rows.all()}
+
+
+async def finding_data_for_analyses(db: AsyncSession, analysis_ids: list[str]) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {a: [] for a in analysis_ids}
+    if analysis_ids:
+        for aid, data in (await db.execute(select(FindingRecord.analysis_id, FindingRecord.data)
+                                           .where(FindingRecord.analysis_id.in_(analysis_ids)))).all():
+            out[aid].append(data)
+    return out
+
+
+async def question_data_for_analyses(db: AsyncSession, analysis_ids: list[str]) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {a: [] for a in analysis_ids}
+    if analysis_ids:
+        for aid, data in (await db.execute(select(QuestionRecord.analysis_id, QuestionRecord.data)
+                                           .where(QuestionRecord.analysis_id.in_(analysis_ids)))).all():
+            out[aid].append(data)
+    return out
+
+
 async def findings(db: AsyncSession, analysis_id: str) -> list[FindingRecord]:
     return list(await db.scalars(select(FindingRecord).where(FindingRecord.analysis_id == analysis_id).order_by(FindingRecord.position)))
 

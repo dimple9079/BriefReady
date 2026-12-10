@@ -123,3 +123,37 @@ def test_hedged_statements_do_not_create_conflicts():
 def test_reference_site_is_vague():
     r = analyze_sync("Bhai mujhe ek online store chahiye, Myntra jaisa.")
     assert any(f.type.value == "vague_term" and "Myntra" in f.matched_terms[0] for f in r.findings)
+
+
+# --- Phase 3: India-focused commercial checks (D-026) ---------------------------------
+
+def _missing_slots(r):
+    return {f.slot for f in r.findings if f.type.value == "missing_decision"}
+
+
+def test_payment_terms_gst_and_revisions_are_checked_for_every_project_type():
+    for pt in ("website", "ecommerce", "mobile_app", "web_app", "branding_design", "marketing", "other"):
+        r = analyze_sync("We need this done properly.", project_type=pt)
+        assert {"advance_payment", "gst_invoice", "revisions"} <= _missing_slots(r), pt
+        fid = {f.slot: f.id for f in r.findings if f.type.value == "missing_decision"}
+        q = {i: x for x in r.questions for i in x.finding_ids}
+        assert q[fid["advance_payment"]].text_formal and q[fid["advance_payment"]].text_short
+        assert "GST" in q[fid["gst_invoice"]].text_formal
+
+
+def test_hinglish_advance_and_gst_satisfy_the_slots():
+    r = analyze_sync("Website chahiye. 50% advance pehle dunga, baaki payment delivery pe. GST bill chahiye.", project_type="website")
+    missing = _missing_slots(r)
+    assert "advance_payment" not in missing and "gst_invoice" not in missing
+
+
+def test_feature_word_advance_booking_does_not_satisfy_payment_terms():
+    r = analyze_sync("Customers should be able to place an advance booking for cakes.", project_type="website")
+    assert "advance_payment" in _missing_slots(r)
+
+
+def test_bare_number_ignored_when_clause_has_explicit_amount():
+    res = analyze_sync("Client: Message 100: budget is 40k")
+    assert [f.value for f in res.findings if f.slot == "budget"] == ["INR:40000"]
+    res = analyze_sync("Client: 5000 ka budget hai")
+    assert [f.value for f in res.findings if f.slot == "budget"] == ["INR:5000"]

@@ -41,7 +41,7 @@ export function SharedPage() {
   const name = typeof d.project.name === 'string' ? d.project.name : 'Shared project'
   return (
     <div>
-      <section className="bg-ink text-on-dark">
+      <section data-band className="bg-ink text-on-dark">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end">
           <div>
             <p className="eyebrow mb-3 flex items-center gap-2 text-accent">

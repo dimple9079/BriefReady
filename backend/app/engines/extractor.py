@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from app.engines.evidence import EvidenceRegistry
 from app.engines.lexicon import Lexicon, TermEntry
@@ -76,10 +77,18 @@ def duration_days(n: str, unit: str) -> int:
     return count
 
 
+@lru_cache(maxsize=8)
+def _alternative_pattern(cues: tuple[str, ...]) -> re.Pattern[str] | None:
+    """One compiled regex equivalent to testing each alternative cue as a whole word."""
+    parts = [re.escape(c.strip()) for c in cues if c.strip()]
+    return re.compile(r"\b(?:" + "|".join(parts) + r")\b", re.IGNORECASE) if parts else None
+
+
 class RuleExtractor:
     def __init__(self, lex: Lexicon, registry: EvidenceRegistry) -> None:
         self.lex = lex
         self.reg = registry
+        self._alt = _alternative_pattern(tuple(lex.alternative))
 
     # ------------------------------------------------------------------ helpers
     def _finding(self, msg: Message, clause: Clause, *, type_: FindingType, status: FindingStatus, title: str,
@@ -139,7 +148,7 @@ class RuleExtractor:
         has_request = bool(self.lex.request.search(text))
         short_list = len(words(text)) <= LIST_CLAUSE_MAX_WORDS
         matches = self._term_matches(text)
-        alt = any(a.strip() and re.search(rf"\b{re.escape(a.strip())}\b", text, re.IGNORECASE) for a in self.lex.alternative)
+        alt = bool(self._alt and self._alt.search(text))
         exclusive = bool(EXCLUSIVE.search(text))
         same_kind_counts: dict[str, int] = {}
         for m in matches:
@@ -191,9 +200,13 @@ class RuleExtractor:
         if not BUDGET_CONTEXT.search(text):
             return []
         out = []
-        for m in AMOUNT.finditer(text):
+        matches = list(AMOUNT.finditer(text))
+        explicit = [m for m in matches if m.group("cur") or m.group("ua") or m.group("ub") or m.group("cur2")]
+        for m in matches:
             if not (m.group("cur") or m.group("ua") or m.group("ub") or m.group("cur2")):
                 if not re.search(r"budget|price|cost|charges", text, re.IGNORECASE):
+                    continue
+                if explicit:  # "Order 100: budget 40k" -> the bare number is not the amount
                     continue
             if NOT_MONEY_UNIT.match(text[m.end():]) or ABS_DATE.search(text[max(0, m.start() - 12): m.end() + 12]) and not m.group("cur"):
                 continue

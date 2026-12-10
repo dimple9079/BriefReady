@@ -115,7 +115,7 @@ export function LandingPage() {
       </section>
 
       {/* Four states — dark section */}
-      <section className="bg-ink text-on-dark" aria-labelledby="states-h">
+      <section data-band className="bg-ink text-on-dark" aria-labelledby="states-h">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
           <div data-reveal className="mb-12 grid gap-6 lg:grid-cols-2 lg:items-end">
             <h2 id="states-h" className="text-4xl leading-[1] font-bold sm:text-6xl">
@@ -166,7 +166,7 @@ export function LandingPage() {
 
       {/* CTA band */}
       <section className="px-4 pb-20 sm:px-6">
-        <div data-reveal className="relative mx-auto flex max-w-7xl flex-col items-start gap-6 overflow-hidden rounded-[var(--radius-panel)] border-2 border-line bg-accent px-6 py-12 shadow-offset-lg sm:px-12 lg:flex-row lg:items-center lg:justify-between">
+        <div data-reveal data-band="cta" className="relative mx-auto flex max-w-7xl flex-col items-start gap-6 overflow-hidden rounded-[var(--radius-panel)] border-2 border-line bg-accent px-6 py-12 shadow-offset-lg sm:px-12 lg:flex-row lg:items-center lg:justify-between">
           <h2 className="max-w-2xl text-3xl leading-tight font-bold text-ink sm:text-5xl">
             Your next client chat is <span className="font-serif font-normal italic">already in your phone.</span>
           </h2>

@@ -1,8 +1,9 @@
-import { LogOut, Menu, X } from 'lucide-react'
+import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/context'
 import { cn } from '../../lib/format'
+import { useTheme } from '../../lib/theme'
 import { ButtonLink } from '../ui/Button'
 
 export function Wordmark({ dark = false }: { dark?: boolean }) {
@@ -24,6 +25,7 @@ export function SiteNav() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const { theme, toggle } = useTheme()
   useEffect(() => setOpen(false), [location.pathname])
 
   const links = [
@@ -75,6 +77,15 @@ export function SiteNav() {
             Analyse a chat
           </ButtonLink>
         </div>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          className="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-line hover:bg-ivory"
+        >
+          {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+        </button>
         <button
           type="button"
           className="grid size-11 place-items-center rounded-full border-[1.5px] border-line md:hidden"
