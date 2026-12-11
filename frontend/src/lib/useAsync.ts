@@ -44,11 +44,18 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): AsyncState<T
 }
 
 /** Run a user-triggered mutation with pending / error state. */
-export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, opts: { exclusive?: boolean } = {}) {
+  const exclusive = opts.exclusive ?? false
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
+  // `exclusive`: synchronous in-flight guard — a second trigger while the first is pending (double click,
+  // Enter + click) is ignored instead of sending a duplicate request. Off for per-row actions that may
+  // legitimately overlap (e.g. ticking two checklist items).
+  const inFlight = useRef(false)
   const run = useCallback(
     async (...args: A): Promise<R | undefined> => {
+      if (exclusive && inFlight.current) return undefined
+      inFlight.current = true
       setPending(true)
       setError(null)
       try {
@@ -57,10 +64,11 @@ export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>
         setError(await toApiError(e))
         return undefined
       } finally {
+        inFlight.current = false
         setPending(false)
       }
     },
-    [fn],
+    [fn, exclusive],
   )
   return { run, pending, error, clearError: () => setError(null) }
 }

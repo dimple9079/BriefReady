@@ -50,7 +50,7 @@ export function VersionsPanel({ projectId, canEdit }: { projectId: string; canEd
     await projectsApi.createVersion(projectId, label.trim() || null)
     setLabel('')
     await versions.reload()
-  })
+  }, { exclusive: true })
   const compare = useAction(async (a: number, b: number) => setDiff(await projectsApi.compareVersions(projectId, a, b)))
 
   const list = versions.data ?? []

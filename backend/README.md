@@ -69,6 +69,18 @@ docker run -p 8000:8000 -e ENVIRONMENT=production -e JWT_SECRET=... -e DATABASE_
 
 The image works on Render, Railway, Fly.io or Koyeb, with PostgreSQL from Neon, Supabase or Render. Required in production: `JWT_SECRET`, `DATABASE_URL` and `CORS_ORIGINS` (the frontend origin). The health check is at `GET /health`.
 
+| Variable | Production value |
+|---|---|
+| `ENVIRONMENT` | `production` (startup fails without `JWT_SECRET`) |
+| `JWT_SECRET` | long random string, e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"` |
+| `DATABASE_URL` | PostgreSQL URL (`postgres://` and `postgresql://` are converted to asyncpg) |
+| `DB_AUTO_CREATE` | `false`: the container runs `alembic upgrade head` before starting |
+| `CORS_ORIGINS` | the deployed frontend origin, e.g. `https://briefready.example.com` (comma-separated, no trailing slash) |
+| `WEB_CONCURRENCY` | worker processes, default `1`. Analysis and PDF export are CPU-bound, so with PostgreSQL use 2-4 if the host has the cores. Keep `1` on SQLite. |
+| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | optional. Leave empty for rules-only. |
+
+The app keeps no per-process state (sessions are JWTs and everything else is in the database), so several workers or instances can run behind one load balancer.
+
 ## Layout
 
 ```

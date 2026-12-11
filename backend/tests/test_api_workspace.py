@@ -314,3 +314,22 @@ def test_project_exports(client):
     assert md.status_code == 200 and "## Confirmed requirements" in md.text
     pdf = client.get(f"/api/v1/projects/{pid}/export/pdf", headers=h)
     assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF"
+
+
+def test_project_list_coverage_matches_coverage_endpoint(client):
+    """The batched list computation (Phase 3, D-024) must equal the full per-project state rebuild."""
+    h = auth_headers(client)
+    pids = [_project(client, h, name=f"P{i}") for i in range(3)]
+    for pid in pids[:2]:
+        a = _analyse(client, h, pid)
+        c = _finding(a, type="conflict", slot="budget")
+        client.post(f"/api/v1/projects/{pid}/conflicts/{c['id']}/resolve", json={"chosen_evidence_id": c["conflict"]["sides"][-1]["evidence_id"]}, headers=h)
+        q = client.get(f"/api/v1/projects/{pid}/questions", headers=h).json()["items"][0]
+        client.patch(f"/api/v1/projects/{pid}/questions/{q['id']}", json={"answered": True, "answer": "Yes"}, headers=h)
+    rows = {p["id"]: p for p in client.get("/api/v1/projects", headers=h).json()["items"]}
+    for pid in pids:
+        single = client.get(f"/api/v1/projects/{pid}", headers=h).json()
+        assert rows[pid]["resolution_percent"] == single["resolution_percent"]
+        if pid in pids[:2]:
+            cov = client.get(f"/api/v1/projects/{pid}/coverage", headers=h).json()
+            assert rows[pid]["resolution_percent"] == cov["resolution_percent"] > 0

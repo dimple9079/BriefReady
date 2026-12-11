@@ -3,7 +3,7 @@ import { Wordmark } from './SiteNav'
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-ink text-on-dark">
+    <footer data-band className="mt-auto bg-ink text-on-dark">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-12 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-sm">
           <Wordmark dark />

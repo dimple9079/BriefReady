@@ -9,7 +9,7 @@ import { ModeBadge } from '../components/analysis/ModeBadge'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
 import { EmptyState, SkeletonCard } from '../components/ui/EmptyState'
-import { ErrorNotice } from '../components/ui/Notice'
+import { ErrorNotice, Notice } from '../components/ui/Notice'
 import { BriefPanel } from '../features/project/BriefPanel'
 import { ConversationPanel } from '../features/project/ConversationPanel'
 import { QuestionsPanel } from '../features/project/QuestionsPanel'
@@ -54,6 +54,8 @@ export function ProjectPage() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [briefKey, setBriefKey] = useState(0)
+  // Shown once on the Review tab after a (re-)analysis, so the reviewer sees that decisions were kept.
+  const [carriedNotice, setCarriedNotice] = useState<number | null>(null)
 
   const role = project.data?.role ?? 'viewer'
   const canEdit = role === 'owner' || role === 'editor'
@@ -70,7 +72,7 @@ export function ProjectPage() {
   const remove = useAction(async () => {
     await projectsApi.remove(projectId)
     navigate('/projects')
-  })
+  }, { exclusive: true })
 
   if (project.error) {
     return (
@@ -95,7 +97,7 @@ export function ProjectPage() {
 
   return (
     <div>
-      <section className="bg-ink text-on-dark">
+      <section data-band className="bg-ink text-on-dark">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end">
           <div className="min-w-0">
             <Link to="/projects" className="mb-4 inline-flex items-center gap-1.5 text-sm text-on-dark-muted hover:text-on-dark">
@@ -135,7 +137,7 @@ export function ProjectPage() {
               <button
                 type="button"
                 aria-current={tab === t.id ? 'page' : undefined}
-                onClick={() => setParams({ tab: t.id }, { replace: true })}
+                onClick={() => { setCarriedNotice(null); setParams({ tab: t.id }, { replace: true }) }}
                 className={cn('min-h-10 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors', tab === t.id ? 'bg-ink text-on-dark' : 'hover:bg-surface')}
               >
                 {t.label}
@@ -159,6 +161,12 @@ export function ProjectPage() {
             </EmptyState>
           )
         ) : null}
+        {tab === 'review' && a && carriedNotice !== null ? (
+          <Notice tone="success" className="mb-6">
+            Analysis saved as a new version. {carriedNotice} review decision{carriedNotice === 1 ? '' : 's'} carried over.{' '}
+            <button type="button" className="font-semibold underline" onClick={() => setCarriedNotice(null)}>Dismiss</button>
+          </Notice>
+        ) : null}
         {tab === 'review' && a ? <ReviewPanel projectId={p.id} analysis={a} canEdit={canEdit} onChanged={refreshAll} /> : null}
         {tab === 'brief' && a ? <BriefPanel key={briefKey} projectId={p.id} defaultTone={p.tone} /> : null}
         {tab === 'questions' && a ? <QuestionsPanel projectId={p.id} defaultTone={p.tone} canEdit={canEdit} onChanged={() => void refreshAll()} /> : null}
@@ -173,9 +181,12 @@ export function ProjectPage() {
               canEdit={canEdit}
               tone={p.tone}
               llmAvailable={health.data?.llm_configured ?? false}
-              onChanged={async (analysed) => {
+              onChanged={async (analysed, carried) => {
                 await Promise.all([conversation.reload(), refreshAll()])
-                if (analysed) setParams({ tab: 'review' })
+                if (analysed) {
+                  setCarriedNotice(carried ?? 0)
+                  setParams({ tab: 'review' })
+                }
               }}
             />
           )

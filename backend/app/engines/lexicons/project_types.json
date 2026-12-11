@@ -1,5 +1,5 @@
 {
-  "_comment": "Decision slots per project type. A slot that no message addresses becomes a missing_decision finding (status missing, no evidence). 'detect' patterns are regular expressions (case-insensitive); a slot is also satisfied when an extracted finding carries the same slot. Slots that the extractor models directly (budget, deadline, page_scope, platform, content_owner, hosting_domain, payment_gateway, auth_method, admin_needs, shipping, store_publishing) are satisfied only by findings; 'detect' patterns apply to the remaining slots.",
+  "_comment": "Decision slots per project type. A slot that no message addresses becomes a missing_decision finding (status missing, no evidence). 'detect' patterns are regular expressions (case-insensitive); a slot is also satisfied when an extracted finding carries the same slot. Slots that the extractor models directly (budget, deadline, page_scope, platform, content_owner, hosting_domain, payment_gateway, auth_method, admin_needs, shipping, store_publishing) are satisfied only by findings; 'detect' patterns apply to the remaining slots. 'advance_payment' and 'gst_invoice' are India-focused commercial checks added in Phase 3 (D-026); they only ask the client a question and never compute, issue or track payments or invoices.",
   "slots": {
     "budget": {
       "label": "Budget",
@@ -330,6 +330,41 @@
         "formal": "What outcome should the work achieve, and how will success be measured?",
         "short": "What result are you aiming for (leads, sales, followers)?"
       }
+    },
+    "advance_payment": {
+      "label": "Payment terms (advance and milestones)",
+      "severity": "medium",
+      "detect": [
+        "\\badvance\\s+(?:payment|amount|de|dena|denge|dunga|dungi|pay|paid)\\b",
+        "\\b(?:pay|payment|amount|paisa|paise|fees?)\\b.{0,25}\\badvance\\b",
+        "\\d+\\s*%\\s*(?:advance|upfront|pehle|before|on\\s+start)",
+        "\\bupfront\\b",
+        "\\bmilestones?\\b",
+        "\\binstal+ments?\\b",
+        "\\btoken\\s+amount\\b",
+        "\\bpayment\\s+(?:terms|schedule|plan)\\b",
+        "\\bbaaki\\b.{0,25}\\b(?:payment|amount|paisa|paise)\\b",
+        "\\b50\\s*[-/:]\\s*50\\b"
+      ],
+      "question": {
+        "formal": "How would you like to structure payment - for example, an advance before work starts and the balance on delivery or by milestone?",
+        "short": "Payment terms? Advance first, rest on delivery?"
+      }
+    },
+    "gst_invoice": {
+      "label": "GST invoice and billing details",
+      "severity": "low",
+      "detect": [
+        "\\bgst(?:in)?\\b",
+        "\\binvoices?\\b",
+        "\\bbill(?:ing)?\\b",
+        "\\btax\\s+invoice\\b",
+        "\\btds\\b"
+      ],
+      "question": {
+        "formal": "Will you need a GST invoice? If so, please share the GSTIN and the billing name and address.",
+        "short": "Need a GST invoice? If yes, share your GSTIN."
+      }
     }
   },
   "project_types": {
@@ -342,7 +377,10 @@
         "content_owner",
         "hosting_domain",
         "design_reference",
-        "maintenance"
+        "maintenance",
+        "revisions",
+        "advance_payment",
+        "gst_invoice"
       ]
     },
     "ecommerce": {
@@ -355,7 +393,10 @@
         "shipping",
         "content_owner",
         "hosting_domain",
-        "admin_needs"
+        "admin_needs",
+        "revisions",
+        "advance_payment",
+        "gst_invoice"
       ]
     },
     "mobile_app": {
@@ -368,7 +409,10 @@
         "admin_needs",
         "store_publishing",
         "design_reference",
-        "maintenance"
+        "maintenance",
+        "revisions",
+        "advance_payment",
+        "gst_invoice"
       ]
     },
     "web_app": {
@@ -380,7 +424,10 @@
         "auth_method",
         "admin_needs",
         "hosting_domain",
-        "maintenance"
+        "maintenance",
+        "revisions",
+        "advance_payment",
+        "gst_invoice"
       ]
     },
     "branding_design": {
@@ -390,7 +437,9 @@
         "deadline",
         "deliverable_formats",
         "revisions",
-        "design_reference"
+        "design_reference",
+        "advance_payment",
+        "gst_invoice"
       ]
     },
     "marketing": {
@@ -400,7 +449,10 @@
         "deadline",
         "channels",
         "goals_kpis",
-        "content_owner"
+        "content_owner",
+        "revisions",
+        "advance_payment",
+        "gst_invoice"
       ]
     },
     "other": {
@@ -408,7 +460,9 @@
       "slots": [
         "budget",
         "deadline",
-        "revisions"
+        "revisions",
+        "advance_payment",
+        "gst_invoice"
       ]
     }
   }

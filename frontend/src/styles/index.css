@@ -23,6 +23,7 @@
   --color-accent-ink: #b8460f; /* tangerine darkened for small text on light surfaces (AA) */
   --color-accent-soft: #fbe2d3;
   --color-on-dark: var(--color-paper);
+  --color-on-accent: var(--color-charcoal); /* text on tangerine: stays dark in both themes */
   --color-on-dark-muted: #bdb6a7;
   --color-hairline: #d9d2c1;
 
@@ -52,6 +53,66 @@
   --shadow-offset-sm: 3px 3px 0 0 var(--color-line);
   --shadow-offset: 5px 5px 0 0 var(--color-line);
   --shadow-offset-lg: 8px 8px 0 0 var(--color-line);
+}
+
+/*
+ * Dark theme (Phase 3, D-028). Only the semantic aliases are remapped; the brand palette is unchanged.
+ * `bg-ink` chips/pills invert (light pill, dark text) because ink/on-dark swap together.
+ * Elements marked [data-band] (the charcoal hero/footer bands and the tangerine CTA) restore the light
+ * tokens for their subtree, so they render exactly as in the light theme.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ivory: #2a2620;
+  --color-canvas: #15130f;
+  --color-surface: #201d18;
+  --color-ink: #f1ece0;
+  --color-muted: #a9a294;
+  --color-line: #8a8272;
+  --color-accent-ink: #ff9a63;
+  --color-accent-soft: #3b2417;
+  --color-on-dark: #171512;
+  --color-on-dark-muted: #5b554b;
+  --color-hairline: #3a352d;
+  --color-status-confirmed: #74d39c;
+  --color-status-confirmed-soft: #17301f;
+  --color-status-unclear: #e9b955;
+  --color-status-unclear-soft: #362a10;
+  --color-status-missing: #b9b1e6;
+  --color-status-missing-soft: #29263d;
+  --color-status-conflict: #ff8c7c;
+  --color-status-conflict-soft: #3d1b17;
+  --color-danger: #ff8c7c;
+  --color-danger-soft: #3d1b17;
+  --color-success: #74d39c;
+}
+:root[data-theme='dark'] [data-band] {
+  color-scheme: light;
+  --color-ivory: #f3efe3;
+  --color-canvas: #f3efe3;
+  --color-surface: #fffdf6;
+  --color-ink: #0e0d0b;
+  --color-muted: #746e63;
+  --color-line: #29251f;
+  --color-accent-ink: #b8460f;
+  --color-accent-soft: #fbe2d3;
+  --color-on-dark: #fffdf6;
+  --color-on-dark-muted: #bdb6a7;
+  --color-hairline: #d9d2c1;
+  --color-status-confirmed: #1f6b45;
+  --color-status-confirmed-soft: #dcefe2;
+  --color-status-unclear: #8a5a00;
+  --color-status-unclear-soft: #f8ead0;
+  --color-status-missing: #4f4a6b;
+  --color-status-missing-soft: #e6e3f0;
+  --color-status-conflict: #b02a1f;
+  --color-status-conflict-soft: #f8dcd8;
+  --color-danger: #b02a1f;
+  --color-danger-soft: #f8dcd8;
+  --color-success: #1f6b45;
+}
+:root[data-theme='dark'] [data-band='cta'] {
+  --color-ink: #171512;
 }
 
 @layer base {

@@ -21,13 +21,13 @@ export function ProjectSettingsDialog({ project, open, onClose, onSaved }: { pro
     await projectsApi.update(project.id, { name: name.trim(), description: description.trim() || null, project_type: projectType, language, tone })
     onSaved()
     onClose()
-  })
+  }, { exclusive: true })
   const reset = useAction(async () => {
     await projectsApi.reset(project.id)
     setConfirmReset(false)
     onSaved()
     onClose()
-  })
+  }, { exclusive: true })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

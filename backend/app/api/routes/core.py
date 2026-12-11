@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -63,13 +65,13 @@ async def analyze(body: AnalyzeRequest, provider: LLMOverride) -> AnalyzeRespons
 @router.post("/api/v1/briefs/generate", response_model=BriefResponse, tags=["core"], responses=ERROR_RESPONSES,
              summary="Generate the verified, confirmed-only brief from a reviewed analysis snapshot. Stateless.")
 async def generate_brief(body: BriefGenerateRequest) -> BriefResponse:
-    return analysis_service.build_brief(body.analysis, body.tone, body.include_markdown)
+    return await asyncio.to_thread(analysis_service.build_brief, body.analysis, body.tone, body.include_markdown)
 
 
 @router.post("/api/v1/exports/markdown", tags=["exports"], responses={200: {"content": {"text/markdown": {}}}, **ERROR_RESPONSES},
              summary="Export a brief generated from a snapshot as Markdown. Stateless.")
 async def export_markdown(body: ExportRequest) -> Response:
-    brief = analysis_service.build_brief(body.analysis, body.tone, False).brief
+    brief = (await asyncio.to_thread(analysis_service.build_brief, body.analysis, body.tone, False)).brief
     name = export_service.safe_filename(body.filename or brief.project_name, "md")
     return Response(export_service.to_markdown(brief), media_type="text/markdown; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
@@ -78,7 +80,7 @@ async def export_markdown(body: ExportRequest) -> Response:
 @router.post("/api/v1/exports/pdf", tags=["exports"], responses={200: {"content": {"application/pdf": {}}}, **ERROR_RESPONSES},
              summary="Export a brief generated from a snapshot as PDF. Stateless.")
 async def export_pdf(body: ExportRequest) -> Response:
-    brief = analysis_service.build_brief(body.analysis, body.tone, False).brief
+    brief = (await asyncio.to_thread(analysis_service.build_brief, body.analysis, body.tone, False)).brief
     name = export_service.safe_filename(body.filename or brief.project_name, "pdf")
-    return Response(export_service.to_pdf(brief), media_type="application/pdf",
+    return Response(await asyncio.to_thread(export_service.to_pdf, brief), media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})

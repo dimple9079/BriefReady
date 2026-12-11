@@ -22,7 +22,7 @@ export function Ticket({ eyebrow, title, body, cta, to, onClick, pending, classN
         <span className="text-sm leading-snug text-muted">{body}</span>
       </span>
       <span className="ticket-divider my-3 shrink-0" aria-hidden="true" />
-      <span className="flex w-28 shrink-0 flex-col items-center justify-center gap-2 rounded-r-[calc(var(--radius-card)-2px)] bg-accent px-3 text-center text-sm font-bold text-ink sm:w-32">
+      <span className="flex w-28 shrink-0 flex-col items-center justify-center gap-2 rounded-r-[calc(var(--radius-card)-2px)] bg-accent px-3 text-center text-sm font-bold text-on-accent sm:w-32">
         <span>{pending ? 'Opening…' : cta}</span>
         <ArrowUpRight size={22} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </span>

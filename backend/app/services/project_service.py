@@ -49,16 +49,36 @@ async def get_project(db: AsyncSession, user: User, project_id: str, min_role: M
     return project, role
 
 
+async def project_outs(db: AsyncSession, rows: list[tuple[Project, MemberRole]]) -> list[ProjectOut]:
+    """Build ProjectOut for many projects with a fixed number of queries (no per-project N+1).
+
+    resolution_percent only depends on finding statuses/review states and question answers, so it is computed
+    from the stored records directly. Read-time re-verification never changes statuses, so the result is
+    identical to the coverage in the full analysis state, without loading the analysis payload.
+    """
+    ids = [p.id for p, _ in rows]
+    analysis_ids = [p.current_analysis_id for p, _ in rows if p.current_analysis_id]
+    counts = await repo.message_counts(db, ids)
+    latest = await repo.latest_version_numbers(db, ids)
+    fdata = await repo.finding_data_for_analyses(db, analysis_ids)
+    qdata = await repo.question_data_for_analyses(db, analysis_ids)
+    out = []
+    for p, role in rows:
+        pct = None
+        if p.current_analysis_id and fdata.get(p.current_analysis_id) is not None:
+            cov = compute_coverage([Finding.model_validate(d) for d in fdata[p.current_analysis_id]],
+                                   [Question.model_validate(d) for d in qdata.get(p.current_analysis_id, [])])
+            pct = cov.resolution_percent
+        out.append(ProjectOut(id=p.id, name=p.name, description=p.description, project_type=ProjectType(p.project_type),
+                              language=Language(p.language), tone=Tone(p.tone), owner_id=p.owner_id, role=role,
+                              message_count=counts.get(p.id, 0), has_analysis=p.current_analysis_id is not None,
+                              resolution_percent=pct, latest_version=latest.get(p.id) or None,
+                              created_at=p.created_at, updated_at=p.updated_at))
+    return out
+
+
 async def project_out(db: AsyncSession, p: Project, role: MemberRole) -> ProjectOut:
-    pct = None
-    if p.current_analysis_id:
-        state = await current_state(db, p)
-        pct = state.coverage.resolution_percent if state else None
-    latest = await repo.latest_version_number(db, p.id)
-    return ProjectOut(id=p.id, name=p.name, description=p.description, project_type=ProjectType(p.project_type),
-                      language=Language(p.language), tone=Tone(p.tone), owner_id=p.owner_id, role=role,
-                      message_count=await repo.message_count(db, p.id), has_analysis=p.current_analysis_id is not None,
-                      resolution_percent=pct, latest_version=latest or None, created_at=p.created_at, updated_at=p.updated_at)
+    return (await project_outs(db, [(p, role)]))[0]
 
 
 # ------------------------------------------------------------------ projects

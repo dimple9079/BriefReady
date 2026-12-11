@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, BackgroundTasks, Response, status
 
 from app.api.deps import DB, CurrentUser, LLMOverride
@@ -30,7 +32,7 @@ router = APIRouter(prefix="/api/v1/projects", tags=["projects"], responses=ERROR
 @router.get("", response_model=ProjectList)
 async def list_projects(db: DB, user: CurrentUser) -> ProjectList:
     rows = await ps.repo.projects_for_user(db, user.id)
-    items = [await ps.project_out(db, p, MemberRole(r)) for p, r in rows]
+    items = await ps.project_outs(db, [(p, MemberRole(r)) for p, r in rows])
     return ProjectList(items=items, total=len(items))
 
 
@@ -147,5 +149,5 @@ async def export_markdown(project_id: str, db: DB, user: CurrentUser, tone: Tone
 async def export_pdf(project_id: str, db: DB, user: CurrentUser, tone: Tone | None = None) -> Response:
     p, _ = await ps.get_project(db, user, project_id)
     brief = (await ps.project_brief(db, p, tone, False)).brief
-    return Response(export_service.to_pdf(brief), media_type="application/pdf",
+    return Response(await asyncio.to_thread(export_service.to_pdf, brief), media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{export_service.safe_filename(p.name, "pdf")}"'})

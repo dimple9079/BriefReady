@@ -31,17 +31,17 @@ export function ReviewPanel({ projectId, analysis, canEdit, onChanged }: { proje
     await projectsApi.review(projectId, f.id, body)
     await onChanged()
     setOpen(null)
-  })
+  }, { exclusive: true })
   const add = useAction(async (body: FindingCreate) => {
     await projectsApi.addFinding(projectId, body)
     await onChanged()
     setOpen(null)
-  })
+  }, { exclusive: true })
   const resolve = useAction(async (f: Finding, body: ConflictResolveRequest) => {
     await projectsApi.resolveConflict(projectId, f.id, body)
     await onChanged()
     setOpen(null)
-  })
+  }, { exclusive: true })
 
   const actions = (f: Finding) => {
     if (!canEdit) return null

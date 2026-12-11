@@ -10,6 +10,7 @@ import { TextField } from '../../components/ui/Field'
 import { ErrorNotice } from '../../components/ui/Notice'
 import { Segmented } from '../../components/ui/Segmented'
 import { toneLabel } from '../../lib/labels'
+import { copyText } from '../../lib/clipboard'
 import { useAction, useAsync } from '../../lib/useAsync'
 
 export function QuestionsPanel({ projectId, defaultTone, canEdit, onChanged }: { projectId: string; defaultTone: Tone; canEdit: boolean; onChanged: () => void }) {
@@ -34,13 +35,9 @@ export function QuestionsPanel({ projectId, defaultTone, canEdit, onChanged }: {
 
   const copyAll = async () => {
     const open = (questions.data?.items ?? []).filter((q) => !q.answered && !q.dismissed)
-    try {
-      await navigator.clipboard.writeText(open.map((q, i) => `${i + 1}. ${q.text}`).join('\n'))
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
+    const ok = await copyText(open.map((q, i) => `${i + 1}. ${q.text}`).join('\n'))
+    setCopied(ok)
+    if (ok) setTimeout(() => setCopied(false), 2000)
   }
 
   const addItem = (e: FormEvent) => {

@@ -33,7 +33,7 @@ export function HowItWorksPage() {
         </p>
       </section>
 
-      <section className="bg-ink text-on-dark" aria-labelledby="checks-h">
+      <section data-band className="bg-ink text-on-dark" aria-labelledby="checks-h">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <h2 id="checks-h" className="mb-10 text-3xl font-bold sm:text-5xl">
             Six checks. <span className="accent-serif">Every time.</span>

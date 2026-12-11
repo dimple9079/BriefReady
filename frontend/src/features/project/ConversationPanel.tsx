@@ -20,7 +20,8 @@ export function ConversationPanel({ projectId, conversation, hasAnalysis, canEdi
   canEdit: boolean
   tone: Tone
   llmAvailable: boolean
-  onChanged: (analysed: boolean) => Promise<void>
+  /** `carried` is the number of review decisions carried over when an analysis ran. */
+  onChanged: (analysed: boolean, carried?: number) => Promise<void>
 }) {
   const [mode, setMode] = useState<Mode>('append')
   const [draft, setDraft] = useState<ConversationDraft>({ mode: 'messages', messages: [{ text: '', sender: 'Client' }] })
@@ -40,12 +41,12 @@ export function ConversationPanel({ projectId, conversation, hasAnalysis, canEdi
     setDraft({ mode: 'messages', messages: [{ text: '', sender: 'Client' }] })
     setComposerKey((k) => k + 1)
     await onChanged(false)
-  })
+  }, { exclusive: true })
   const analyse = useAction(async () => {
     const r = await projectsApi.analyze(projectId, { use_llm: llmAvailable && useLlm, tone, create_version: true, preserve_review: preserve })
     setCarried(r.carried_over_reviews ?? 0)
-    await onChanged(true)
-  })
+    await onChanged(true, r.carried_over_reviews ?? 0)
+  }, { exclusive: true })
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
